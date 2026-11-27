@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Home System Builder</title>
+<style>
+:root{--bg:#eef0f4;--panel:#fff;--panel2:#f6f7f9;--ink:#171c24;--mute:#687180;--line:#dde1e8;--ac:#2f5bd0;--acink:#fff;--soft:#eaf0fd;--ok:#2c9a62;--warn:#8a3a2c;--warnbg:#fbeae6}
+@media (prefers-color-scheme:dark){:root{--bg:#0b0e13;--panel:#141922;--panel2:#1a202b;--ink:#e9edf4;--mute:#8e99aa;--line:#272f3d;--ac:#7ea2ff;--acink:#08112b;--soft:#1c2842;--ok:#5fd39a;--warn:#efa799;--warnbg:#38211d}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+.linkout{margin:7px 0 0;overflow-wrap:anywhere}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+
+/* top bar */
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:10px 18px;background:color-mix(in srgb,var(--panel) 88%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.logo{flex:none;width:36px;height:36px;border-radius:10px;background:var(--ac);display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:8px}
+.logo i{background:var(--acink);border-radius:2px;opacity:.95}.logo i:nth-child(2){opacity:.55}.logo i:nth-child(3){opacity:.55}
+.brand{min-width:0;flex:1}.brand b{display:block;font-size:16px;line-height:1.2;white-space:nowrap;overflow:hidden}.brand span{display:block;font-size:12px;color:var(--mute)}
+.trial{flex:none;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line);border-radius:99px;padding:4px 10px;color:var(--mute)}
+.meter{flex:none;display:flex;align-items:center;gap:9px}
+.ring{width:42px;height:42px;border-radius:50%;background:conic-gradient(var(--ac) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center;transition:--p .4s}
+.ring span{width:32px;height:32px;border-radius:50%;background:var(--panel);display:grid;place-items:center;font-size:11px;font-weight:700}
+
+/* shell */
+.shell{display:grid;grid-template-columns:220px minmax(0,1fr) 390px;gap:16px;max-width:1440px;margin:0 auto;padding:16px 18px 40px;align-items:start}
+#rail{position:sticky;top:74px;display:flex;flex-direction:column;gap:4px;max-height:calc(100vh - 90px);overflow:auto}
+.mod{display:flex;align-items:center;gap:10px;text-align:left;background:none;border:1px solid transparent;border-radius:11px;padding:8px 10px;color:var(--mute);white-space:nowrap}
+.mod:hover{background:var(--panel)}
+.mod svg{flex:none;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.mod span{flex:1;font-weight:550}
+.mod em{font-style:normal;font-size:11px;min-width:20px;height:20px;border-radius:99px;display:grid;place-items:center;padding:0 5px}
+.mod em.n{background:var(--soft);color:var(--ac);font-weight:700}
+.mod.on{background:var(--panel);border-color:var(--line);color:var(--ink);box-shadow:inset 3px 0 0 var(--ac)}.mod.on svg{color:var(--ac)}
+#panel{min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ac)}
+h2{margin:3px 0 2px;font-size:25px;letter-spacing:-.01em}
+.sub{color:var(--mute);margin:0}
+.note{background:var(--soft);border-radius:12px;padding:10px 13px;font-size:14px;margin-top:14px}
+.warn{background:var(--warnbg);color:var(--warn)}
+
+/* fields */
+.q{margin-top:26px}
+.qhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:9px}
+label.t{display:block;font-weight:650;font-size:15.5px;margin-bottom:8px}.qhead label.t{margin:0}
+.count{flex:none;font-size:12px;color:var(--mute);white-space:nowrap}.count.has{color:var(--ac);font-weight:700}
+.h{color:var(--mute);font-size:13px;margin:-3px 0 9px}
+input[type=text],input[type=email],input[type=date],input[type=number],textarea,select{width:100%;font:inherit;color:var(--ink);background:var(--panel2);border:1.5px solid var(--line);border-radius:11px;padding:11px 12px;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--ac)}
+textarea{min-height:78px;resize:vertical}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:9px}
+.opts.rich{grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
+.opt{position:relative;display:flex;gap:11px;align-items:center;min-height:56px;padding:12px 13px;background:var(--panel2);border:1.5px solid var(--line);border-radius:14px;cursor:pointer;line-height:1.3;user-select:none;-webkit-tap-highlight-color:transparent;transition:border-color .16s,background-color .16s,box-shadow .2s,transform .12s}
+.opt:hover{border-color:color-mix(in srgb,var(--ac) 55%,var(--line));transform:translateY(-1px)}
+.opt:active{transform:scale(.98)}
+.opt.sel{background:var(--soft);border-color:var(--ac);box-shadow:0 0 0 1px var(--ac),0 10px 24px -14px var(--ac)}
+.opt:has(input:focus-visible){outline:3px solid color-mix(in srgb,var(--ac) 45%,transparent);outline-offset:2px}
+.opt .txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;align-items:flex-start}.opt .nm{font-weight:600}.opt .ds{color:var(--mute);font-size:12.5px}
+.opt input{appearance:none;-webkit-appearance:none;flex:none;margin:0;position:relative;cursor:pointer;outline:none;transition:background-color .2s,border-color .2s}
+/* switches for multi-select */
+.opt input[type=checkbox]{order:2;width:42px;height:25px;border-radius:99px;background:color-mix(in srgb,var(--mute) 32%,var(--panel2))}
+.opt input[type=checkbox]::after{content:"";position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .22s cubic-bezier(.3,1.5,.5,1)}
+.opt input[type=checkbox]:checked{background:var(--ac)}
+.opt input[type=checkbox]:checked::after{transform:translateX(17px)}
+/* selector dot for single choice */
+.opt input[type=radio]{width:20px;height:20px;border-radius:50%;border:2px solid color-mix(in srgb,var(--mute) 55%,var(--line))}
+.opt input[type=radio]:checked{border:6px solid var(--ac);background:var(--acink)}
+.opt.pop input[type=checkbox]::after{animation:slide .26s cubic-bezier(.3,1.5,.5,1)}
+.opt.pop{animation:flash .55s ease}
+@keyframes slide{from{transform:translateX(0)}}
+@keyframes flash{30%{box-shadow:0 0 0 4px color-mix(in srgb,var(--ac) 35%,transparent)}}
+.tag{font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:99px;white-space:nowrap}
+.tag.f{background:#dcefe3;color:#256040}.tag.s{background:#f6e9cd;color:#76511a}.tag.l{background:#e5e8ee;color:#4b5365}
+@media (prefers-color-scheme:dark){.tag.f{background:#17362a;color:#8fdcb4}.tag.s{background:#3a2f1b;color:#e9c781}.tag.l{background:#29303d;color:#b8c1d0}}
+.tipnote{font-size:13px;color:var(--mute);margin-top:7px}.tipnote b{color:var(--ink)}
+.rows{display:flex;flex-direction:column;gap:8px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:7px;border:1px solid var(--line);border-radius:14px;padding:9px}
+.btn{background:var(--panel2);border:1.5px solid var(--line);border-radius:12px;padding:10px 17px;font-weight:600}
+.btn.go{background:var(--ac);border-color:var(--ac);color:var(--acink)}
+.btn:disabled{opacity:.4;cursor:default}
+.btnrow{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}
+.foot{display:flex;justify-content:space-between;gap:10px;margin-top:28px;border-top:1px solid var(--line);padding-top:16px}
+
+/* theme picker */
+.themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:11px}
+.th{background:var(--panel2);border:1.5px solid var(--line);border-radius:16px;padding:9px;text-align:left;transition:transform .12s,border-color .16s}
+.th:hover{transform:translateY(-2px)}
+.th.p1{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac)}
+.th b{display:flex;justify-content:space-between;margin:8px 3px 1px}.th b i{font-style:normal;font-size:12px;color:var(--ac)}
+.th small{display:block;color:var(--mute);margin:0 3px 2px;font-size:12.5px}
+.swatch{height:92px;border-radius:11px;padding:10px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.swatch i{display:block;border:1px solid}
+
+/* live preview */
+#side{position:sticky;top:74px;max-height:calc(100vh - 90px);overflow:auto}
+.sidehead{display:flex;justify-content:space-between;align-items:center;margin:0 2px 8px;font-size:12px;color:var(--mute)}
+.sidehead b{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink)}
+.live{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:6px;animation:blink 1.8s ease-in-out infinite}
+@keyframes blink{50%{opacity:.25}}
+.device{background:#05070a;border-radius:24px;padding:11px;box-shadow:0 24px 44px -26px rgba(0,0,0,.6),inset 0 0 0 1px #2a3140}
+.screen{border-radius:15px;padding:13px;min-height:340px;display:flex;flex-direction:column;gap:8px;transition:background .35s,color .35s;font-size:12px}
+.screen.big{font-size:14px}
+.s-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.s-top b{font-size:1.4em;line-height:1.2}
+.s-alert{border-radius:8px;padding:6px 9px;background:#a8452f;color:#fff;font-weight:600}
+.s-agenda{display:flex;flex-direction:column;gap:3px;padding-left:8px}
+.s-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;grid-auto-rows:minmax(58px,auto)}
+.s-tile{display:flex;flex-direction:column;justify-content:space-between;gap:5px;padding:8px;line-height:1.2;overflow-wrap:anywhere}
+.s-tile i{width:13px;height:13px;border-radius:4px;background:currentColor;opacity:.4}
+.s-tile.empty{border-style:dashed!important;background:none!important;opacity:.4;align-items:center;justify-content:center;font-size:18px}
+.s-tile.new{animation:arrive .6s cubic-bezier(.3,1.5,.5,1)}
+@keyframes arrive{from{transform:scale(.4);opacity:0}}
+.s-chips{display:flex;flex-wrap:wrap;gap:5px}.s-chips span{border:1px solid;border-radius:99px;padding:2px 8px;font-size:.92em;opacity:.85}
+.s-play{margin-top:auto;display:flex;align-items:center;gap:8px;padding:8px 10px}
+.eq{display:flex;gap:2px;align-items:flex-end;height:14px;margin-left:auto}.eq i{width:3px;height:8px;animation:eq 1.4s ease-in-out infinite}
+@keyframes eq{0%,100%{height:4px}50%{height:14px}}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:8px 10px}.stat b{display:block;font-size:20px;line-height:1.2}.stat span{display:block;line-height:1.2;font-size:11px;color:var(--mute)}
+.log{margin-top:10px;background:#0a0e14;color:#9fb0c6;border-radius:13px;padding:10px 12px;font-size:11.5px;min-height:76px}
+.log div{overflow-wrap:anywhere}.log .add::before{content:"+ ";color:#5fd39a}.log .del::before{content:"− ";color:#ef9a8a}.log .sys::before{content:"› ";color:#7ea2ff}
+#peek{display:none}
+
+/* launch */
+.next{margin:0;padding-left:20px;color:var(--mute)}.next li{margin-bottom:6px}
+.build{margin-top:18px;display:flex;flex-direction:column;gap:8px}
+.step{display:flex;align-items:center;gap:11px;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);opacity:.4;transition:opacity .25s}
+.step i{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid var(--line)}
+.step.run{opacity:1}.step.run i{border-top-color:var(--ac);animation:spin .6s linear infinite}
+.step.done{opacity:1}.step.done i{background:var(--ok);border-color:var(--ok);box-shadow:inset 0 0 0 3px var(--panel2)}
+.step span{flex:1}.step em{font-style:normal;color:var(--mute);font-size:12.5px;text-align:right}
+@keyframes spin{to{transform:rotate(360deg)}}
+pre{white-space:pre-wrap;word-break:break-word;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:13px;font-size:12.5px;max-height:360px;overflow:auto}
+
+@media (max-width:1100px){
+ .shell{grid-template-columns:minmax(0,1fr);padding:0 12px 96px;gap:12px}
+ #rail{position:sticky;top:57px;z-index:15;flex-direction:row;overflow-x:auto;background:var(--bg);padding:9px 0;max-height:none;margin:0}
+ .mod{border-color:var(--line);background:var(--panel);padding:7px 11px;gap:7px}.mod.on{box-shadow:inset 0 -3px 0 var(--ac)}
+ #side{position:fixed;inset:auto 0 0 0;z-index:30;max-height:84vh;background:var(--bg);border-top:1px solid var(--line);border-radius:22px 22px 0 0;padding:14px 14px 82px;transform:translateY(105%);visibility:hidden;transition:transform .3s,visibility .3s;box-shadow:0 -20px 50px -20px rgba(0,0,0,.5)}
+ #side>*{max-width:460px;margin-left:auto;margin-right:auto}
+ body.peek #side{transform:none;visibility:visible}
+ #peek{display:flex;align-items:center;justify-content:center;gap:6px;position:fixed;z-index:31;left:50%;bottom:16px;transform:translateX(-50%);white-space:nowrap;box-shadow:0 10px 30px -8px rgba(0,0,0,.5)}
+}
+@media (max-width:560px){
+ header{gap:9px;padding:9px 12px}.logo{display:none}.trial{display:none}
+ .card{padding:17px 14px}.opts,.opts.rich{grid-template-columns:1fr}.qhead{flex-direction:column;gap:1px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* device scanner */
+.scanbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:16px;padding:14px;border:1.5px dashed color-mix(in srgb,var(--ac) 55%,var(--line));border-radius:15px}
+.scanbar b{display:block}.scanbar span{font-size:13px;color:var(--mute)}
+.cats{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.cat{border:1.5px solid var(--line);border-radius:15px;background:var(--panel2);overflow:hidden}
+.cat[open]{border-color:var(--ac);background:var(--panel)}
+.cat summary{display:flex;align-items:center;gap:10px;padding:13px 14px;cursor:pointer;list-style:none;font-weight:650}
+.cat summary::-webkit-details-marker{display:none}
+.cat summary::before{content:"";flex:none;width:7px;height:7px;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .2s}
+.cat[open] summary::before{transform:rotate(45deg)}
+.cat summary span{flex:1;min-width:0}
+.state{font-style:normal;font-size:11.5px;font-weight:700;border-radius:99px;padding:3px 10px;background:var(--line);color:var(--mute);text-align:center}
+.state.found{background:var(--ac);color:var(--acink)}.state.disc{background:var(--soft);color:var(--ac)}.state.none{color:var(--ink)}
+.cat .q{margin:0;padding:0 13px 14px}.cat .qhead{justify-content:flex-end;margin-bottom:6px}.cat .qhead label{display:none}
+.cat .opts{grid-template-columns:repeat(auto-fill,minmax(min(100%,165px),1fr));gap:7px}
+.cat .opt{min-height:48px;padding:9px 11px;background:var(--panel2)}.cat .opt.sel{background:var(--soft)}
+.cat .opt:first-child{border-style:dashed}
+.cat .tag,.cat .tipnote{display:none}
+
+/* simulation */
+.simbar{display:flex;flex-direction:column;gap:5px;margin-bottom:9px}.simbar .btn{width:100%}.simbar span{font-size:12px;color:var(--mute);text-align:center}.simbar span:empty{display:none}
+.s-tile.act{box-shadow:0 0 0 2px var(--hl),0 0 18px -2px var(--hl);animation:glow 1.2s ease-in-out 2}
+@keyframes glow{50%{box-shadow:0 0 0 3px var(--hl),0 0 26px 0 var(--hl)}}
+.s-tile small{font-weight:700;font-size:.95em}
+.s-toast{order:9;background:#0a0e14;color:#eef2f8;border-radius:11px;padding:9px 11px;animation:rise .35s ease}.s-toast b{display:block}.s-toast span{opacity:.8}
+.s-alert[hidden]{display:none}
+@keyframes rise{from{transform:translateY(10px);opacity:0}}
+
+.gear .big{font-size:1.15rem;font-weight:700;margin:4px 0}
+.gear ul{margin:8px 0;padding-left:18px;line-height:1.7}
+.gear a{color:inherit;text-decoration:underline;overflow-wrap:anywhere}
+.est table{width:100%;border-collapse:collapse;margin:8px 0;font-size:.9rem}
+.est td{padding:4px 0;border-bottom:1px solid rgba(128,128,128,.25)}
+.est td+td{text-align:right;white-space:nowrap}
+
+/* client demo */
+body.demoing{overflow:hidden}
+#demo{position:fixed;inset:0;z-index:60;background:var(--bg);overflow:auto}
+.dhead{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 16px;background:var(--panel);border-bottom:1px solid var(--line)}.dhead b{display:block}.dhead span{font-size:12.5px;color:var(--mute)}
+.dbody{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;padding:16px;max-width:1300px;margin:0 auto;align-items:start}
+.dlabel{font-weight:650;margin-bottom:8px}.dmoments{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
+.dscreen{border-radius:15px;padding:16px;min-height:380px;display:flex;flex-direction:column;gap:11px}
+.dtiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,135px),1fr));gap:9px}
+.dtile{display:flex;flex-direction:column;gap:6px;padding:11px;overflow-wrap:anywhere;min-height:84px}.dtile.on{box-shadow:0 0 0 2px var(--hl),0 0 18px -4px var(--hl)}
+.dmain{display:flex;flex-direction:column;justify-content:space-between;gap:10px;flex:1;background:none;border:0;padding:0;color:inherit;font:inherit;text-align:left}button.dmain{cursor:pointer}.dmain b{font-size:1.15em}
+.dtile input[type=range]{width:100%}
+.dstep{display:flex;gap:6px}.dstep button{flex:1;min-height:34px;border:1px solid currentColor;border-radius:8px;background:none;color:inherit;font-size:18px;cursor:pointer}
+.dnotes{margin-top:auto;background:#0a0e14;color:#eef2f8;border-radius:11px;padding:10px 12px;display:flex;flex-direction:column;gap:3px;font-size:13px}.dnotes em{font-style:normal;opacity:.6;font-size:11.5px}
+.dreview h3{margin:0 0 4px}.dreview fieldset{border:1px solid var(--line);border-radius:12px;margin:10px 0;padding:6px 12px 10px;min-width:0}.dreview legend{font-weight:650;padding:0 4px}.dreview fieldset p{margin:2px 0 7px;font-size:12.5px;color:var(--mute)}
+.dpick{display:flex;gap:16px;flex-wrap:wrap}.dpick label{display:flex;gap:6px;align-items:center;min-height:32px}
+.dreview input[type=text]{width:100%;margin-top:6px;padding:9px 11px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--ink);font:inherit}
+.dreview input[hidden]{display:none}
+@media (max-width:860px){.dbody{grid-template-columns:minmax(0,1fr);padding:12px}}
+</style>
+</head>
+<body>
+<header>
+<div class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div class="brand"><b id="sys">Home System Builder</b><span>Design your smart home</span></div>
+<div class="trial" id="who"></div>
+<div class="meter" title="How much is configured"><div class="ring" id="ring" style="--p:0"><span>0%</span></div></div>
+</header>
+<div class="shell">
+<nav id="rail" aria-label="Modules"></nav>
+<main id="panel"><div id="app"></div></main>
+<aside id="side" aria-label="Live preview">
+<div class="sidehead"><b><span class="live"></span>Live preview</b><span>Sample data</span></div>
+<div class="simbar"><button type="button" class="btn go" id="simbtn">▶ Simulate a day</button><span id="simlabel" role="status"></span></div>
+<div class="device"><div class="screen" id="screen"></div></div>
+<div class="stats" id="stats"></div>
+<div class="log mono" id="log" aria-live="polite"></div>
+</aside>
+</div>
+<button type="button" id="peek" class="btn go"></button>
+<script>
+"use strict";
+const Y=['Yes','No','Not sure'];
+let A={};
+const PARAMS=new URLSearchParams(location.search);
+const clientCode=v=>String(v||'').toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,24);
+const CLIENT=clientCode(PARAMS.get('c'))||'demo1';
+const KEY='homeSystem.v2.'+(PARAMS.has('integrator')?'integrator.':'')+CLIENT;
+try{A=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const has=(k,v)=>Array.isArray(A[k])?A[k].includes(v):A[k]===v;
+const q=(id,label,type,o,extra)=>Object.assign({id,label,type,o},extra||{});
+const T=(id,l,e)=>q(id,l,'text',null,e), L=(id,l,e)=>q(id,l,'long',null,e), O=(id,l,o,e)=>q(id,l,'one',o,e), M=(id,l,o,e)=>q(id,l,'many',o,e);
+
+
+/* f = quick setup, s = extra setup, l = limited control */
+const TIPS={
+ 'Google Calendar':['s','A one-time Google sign-in setup'],
+ 'Apple (iCloud) Calendar':['f','A shared calendar link is the quick route'],
+ 'Outlook / work calendar':['s','Some workplaces block sharing'],
+ 'Airbnb / VRBO booking calendar':['f','Uses the calendar link the booking site provides'],
+ 'Philips Hue':['f','Local, reliable, works with Apple, Google and Alexa'],
+ 'Lutron Caseta':['f','Very reliable wired switches; needs the Lutron bridge'],
+ 'Smart plugs':['f','Pick Matter or TP-Link Kasa/Tapo plugs'],
+ 'Smart bulbs':['f','Philips Hue is the quickest'],
+ 'Smart bulbs + stick-on buttons':['f','Hue bulbs + Hue buttons: no wiring'],
+ 'Smart plugs for lamps':['f','Cheapest and fastest for lamps'],
+ 'Smart wall switches / dimmers (wired)':['s','Electrician time; Lutron Caseta is quickest'],
+ 'Sonos':['f','Best music integration'],'Sonos speakers':['f','Best music integration'],
+ 'Echo':['s','Control from the dashboard needs an add-on'],
+ 'HomePod':['l','Limited control from the dashboard'],
+ 'Nest speakers':['f','Built in'],'WiiM / streamer':['f','Built in'],
+ 'Apple TV':['f','Built in'],'Roku':['f','Built in'],'Fire TV':['s','Needs extra setup on the TV'],
+ 'Have Ring':['f','Built in; live view, cloud only'],
+ 'Window AC':['s','Brand apps (Midea, LG, GE) take extra steps; a Matter model is quicker'],
+ 'Portable AC':['s','Brand apps take extra steps'],
+ 'Mini-split':['s','Varies by brand; ask before buying'],
+ 'Central air':['f','A Matter thermostat makes this quick'],
+ 'I have an iPad':['l','Polished, but fewer screen on/off controls'],
+ 'I have an Android tablet':['f','Easiest for screen wake, dimming and remote reload'],
+ 'I need one':['f','We recommend an Android tablet for a wall screen'],
+ 'I would like one':['f','We recommend an Android tablet for a wall screen'],
+ 'Buy one for me':['f','We recommend an Android tablet for a wall screen'],
+ 'Siri':['f','Quick via the Apple Home bridge'],
+ 'Alexa':['f','Quickest with the small monthly cloud plan'],
+ 'Google':['f','Quickest with the small monthly cloud plan'],
+ 'Private voice that stays in the house':['s','Needs a faster hub and tuning'],
+ 'Yes, a small monthly fee is OK':['f','The quickest and safest option'],
+ 'Yes, paid cloud subscription is fine':['f','The quickest and safest option'],
+ 'Yes, but no monthly fee':['s','Possible, but takes careful security setup'],
+ 'Yes, but free options only':['s','Possible, but takes careful security setup'],
+ 'Buy a small dedicated computer (recommended)':['f','Plug in and go'],
+ 'Ready-made Home Assistant box':['f','Plug in and go'],
+ 'Use a computer I already own':['s','Slower to set up; may lack Bluetooth and radios'],
+ 'Homebridge':['s','We pick one system per device to avoid conflicts'],
+ 'Smart door lock':['f','Choose a Matter lock (e.g. Aqara U100) for quick setup'],
+ 'Want smart locks':['f','Choose a Matter lock for quick setup'],
+ 'Video doorbell':['f','Ring or Reolink are quick'],
+ 'Outdoor cameras':['f','Reolink (local) or Ring are quick; Wyze and Eufy take extra setup'],
+ 'Quickest setup: you pick proven brands':['f','Fastest build, fewest surprises'],
+ 'I have brands I prefer':['s','Fine; some brands add setup time'],
+ 'Keep using what I have':['f','We reuse what already works']
+};
+const DESC={
+ 'Google Calendar':'Your events on the home screen',
+ 'Apple (iCloud) Calendar':'iPhone and family calendars',
+ 'Outlook / work calendar':'If your workplace allows sharing it',
+ 'Airbnb / VRBO booking calendar':'Check-ins, check-outs and turnovers',
+ 'Today at a glance':'The next few events on the Home page',
+ 'Flights onto a travel page':'Add a flight, and it gets tracked',
+ 'Reminders before events':'A phone alert or speaker message',
+ 'Home reacts to your plans':'e.g. cool the house before you arrive',
+ 'Birthdays and anniversaries':'A friendly heads-up on the day',
+ 'Trash and recycling days':'A reminder the night before',
+ 'Street cleaning parking':'Move-the-car alerts that skip holidays',
+ 'Shared grocery and to-do list':'Add by phone, voice or wall screen',
+ 'Home maintenance':'Air filters, batteries, smoke alarms',
+ 'Service visits':'Cleaner, pool, lawn or pest control',
+ 'Pet care':'Feeding, walks and vet dates',
+ 'Laundry done':'A nudge when the cycle ends',
+ 'Morning commute time':'Live traffic before you leave',
+ 'Drive time to any address':'Type a place, see how long it takes',
+ 'Train and bus arrivals':'Next departures near you',
+ 'Flight tracking':'Status, delays and when to leave',
+ 'Rental car reminder':'A check that a car is booked for each trip',
+ 'Package deliveries':'What is arriving and when',
+ 'Weather and radar':'Forecast and live rain map',
+ 'Severe weather banner':'Shows only when something is coming',
+ 'Hurricane and flood alerts':'Official warnings for your address',
+ 'Air quality and pollen':'Know when to close the windows',
+ 'Power or internet outage alerts':'Hear about it, even when away',
+ 'Family photos on the screen':'A photo frame while idle',
+ 'Sports scores':'Your teams only',
+ 'News headlines':'A short daily list',
+ 'Rocket launches':'Countdown to the next launch',
+ 'Electric car charging':'Charge level and schedule'
+};
+const QTIPS={
+ thermo:'Quick: thermostats that support Matter. Extra setup: Nest (needs Google developer registration and a one-time fee).',
+ cams:'Quick: Reolink (local), Ring. Extra setup: Eufy, Wyze.',camsWant:'Quick: Reolink (local), Ring. Extra setup: Eufy, Wyze.',
+ lockInfo:'Quick: Matter locks (e.g. Aqara U100). Extra setup: locks that only work with Apple Home.',
+ acApps:'Midea, LG and GE apps take extra steps. A Matter model or a Sensibo controller is quicker.',
+ fanBrand:'Quick: Bond bridge for remote-controlled fans, or Lutron fan switches.',
+ router:'Any router works. Mesh systems (eero, Orbi, UniFi) make coverage easier.',
+ devices:'We keep what works. A few brands (Eufy, Wyze, Nest, Echo) take extra setup.',
+ thermoS:'Quick: thermostats that support Matter. Extra setup: Nest.'
+};
+function tag(o){const t=TIPS[o];if(!t)return null;return el('span',{className:'tag '+t[0],textContent:{f:'Quick',s:'Extra setup',l:'Limited'}[t[0]],title:t[1]})}
+
+const THEMES=[
+ {n:'City Penthouse',d:'Muted designer-paint tones, ivory text, hairline borders. Quiet and upscale.',bg:'#14171f',ink:'#eeeae2',r:10,tiles:['#4a3846','#55473a','#40524a','#3b3f5c','#304953','#2d3f56'],ac:'#d9cbb5',bd:'rgba(255,255,255,.14)',font:'Georgia,serif'},
+ {n:'Coastal',d:'Teal and flamingo pink, bright and relaxed. Suits warm-weather and pool homes.',bg:'linear-gradient(160deg,#dff5f2,#fde8ea)',ink:'#0f3d42',r:16,tiles:['#9fded6','#ffc1c8','#bdeae4','#ffd6c9','#a8d8ee','#d9f0c9'],ac:'#e8607a',bd:'rgba(255,255,255,.8)'},
+ {n:'Frosted Glass',d:'Translucent cards over a soft gradient. Switches between light and dark.',bg:'linear-gradient(140deg,#6b7fd0,#b58ad6 55%,#e7a9a0)',ink:'#fff',r:18,tiles:Array(6).fill('rgba(255,255,255,.2)'),ac:'#fff',bd:'rgba(255,255,255,.4)'},
+ {n:'Night Console',d:'Near-black with crisp cyan lines. A control-room look that is easy on the eyes at night.',bg:'#05080c',ink:'#d7f6ff',r:3,tiles:Array(6).fill('#0c141c'),ac:'#2fd3ee',bd:'#1c4b5a',font:'ui-monospace,monospace'},
+ {n:'Warm Minimal',d:'Off-white, oak and clay. Lots of space, very little decoration.',bg:'#f4efe7',ink:'#3c352c',r:12,tiles:Array(6).fill('#fffdf9'),ac:'#a8715a',bd:'#e2d8c9'}
+];
+
+const HASCAL=()=>(A.cal||[]).some(v=>v!=='None');
+const SHORT=()=>A.use==='It is a vacation / short-term rental';
+const TAB=()=>['Dedicated wall tablet','Tablet on a table or counter'].some(v=>has('ctl',v));
+const STEPS=[
+{t:'The place',q:[
+ T('name','Your name',{req:true}),T('phone','Best phone or email'),
+ T('where','City and ZIP code',{h:'Just for weather and drive times.'}),
+ O('use','Which describes your rental?',['I rent it and live there','I own it and a long-term tenant lives there','It is a vacation / short-term rental','Something else'],{req:true}),
+ O('type','What kind of home?',['Apartment / condo','Townhouse','House','Other']),
+ O('beds','Bedrooms',['Studio','1','2','3','4+']),
+ M('limits','Anything we should not do?',['No drilling holes','No changing switches or wiring','No sticky mounts on walls','No outdoor cameras','Needs landlord or HOA approval','No limits that I know of']),
+ O('otherHomes','Do any of your smart-home accounts (Ring, Hue, etc.) also cover another home?',['Yes','No','Not sure'],{h:'Some brands bring in every home on the account, so we keep them apart.'}),
+ q('target','When would you like it working?','date')
+]},
+{t:'Look',themes:true,q:[
+ O('mode','Light or dark?',['Dark','Light','Change with day and night','No preference']),
+ O('motion','Movement on screen',['Calm and still','Subtle','Lively']),
+ T('colors','Colors you love or want to avoid'),
+ M('readability','Easier reading',['Larger text','Higher contrast','Neither needed'])
+]},
+{t:'People',q:[
+ T('people','Who uses the home?',{h:'First names or "guests" is fine.'}),
+ M('household','Also there',['Children','Pets','Frequent visitors','Someone who needs easy-to-use controls','Cleaner or maintenance visits']),
+ M('phones','Phones used',['iPhone','Android','Not sure']),
+ M('voice','Do you want to talk to it?',['Siri','Alexa','Google','No voice control','Not sure'])
+]},
+{t:'Rooms',q:[
+ M('rooms','Which spaces should be included?',['Living room','Kitchen','Dining room','Main bedroom','Other bedrooms','Bathrooms','Hallway / entry','Office','Garage','Patio / yard','Pool area']),
+ L('roomNotes','About how many lamps and ceiling lights in each?',{h:'A rough guess is fine, e.g. "Living room: 2 lamps, 1 ceiling fan".'})
+]},
+{t:'Internet',q:[
+ T('isp','Who provides your internet?'),
+ T('router','Wi-Fi box or router brand, if you know it'),
+ O('coverage','How is the Wi-Fi?',['Great everywhere','Weak in some spots','Poor','No internet yet']),
+ O('spot','Is there a spot near the router, with power, for a small box?',['Yes','No','Not sure'])
+]},
+{t:'What you want',q:[
+ M('priority','What matters most?',['Security','Keeping it cool and comfortable','Lights','Music and TV','Saving on electricity','Making life easier','A good-looking control screen','Checking on it from far away'],{max:3}),
+ M('lights','Lights',['Dim them','Change color','Turn on by motion','Schedules','Outdoor lights','Not interested']),
+ M('cooling','Cooling and heating you have',['Central air','Window AC','Portable AC','Mini-split','Ceiling fans','Not sure']),
+ T('thermo','Thermostat or AC brand, if you know it'),
+ M('security','Security and safety',['Video doorbell','Outdoor cameras','Smart door lock','Garage door control','Water leak alerts','Door / window alerts','Smoke alarm alerts','Not interested']),
+ M('media','Music and TV',['Sonos speakers','Other speakers','Apple TV','Roku','Fire TV','Other smart TV','None'])
+]},
+{t:'Connected life',note:'The extras that make a home feel personal. We only ask what you use. You sign in yourself during setup, so never paste a password or a private calendar link here.',q:[
+ M('cal','Which calendars do you use?',['Google Calendar','Apple (iCloud) Calendar','Outlook / work calendar','Airbnb / VRBO booking calendar','None']),
+ M('calUse','What should your calendar do?',['Today at a glance','Flights onto a travel page','Reminders before events','Home reacts to your plans','Birthdays and anniversaries'],{show:HASCAL}),
+ O('calPrivacy','What can others see on the screen?',['Full event names','Only "Busy" and the time','Only a shared home calendar'],{show:HASCAL}),
+ M('daily','Everyday reminders',['Trash and recycling days','Street cleaning parking','Shared grocery and to-do list','Home maintenance','Service visits','Pet care','Laundry done']),
+ M('onthego','Getting around',['Morning commute time','Drive time to any address','Train and bus arrivals','Flight tracking','Rental car reminder','Package deliveries']),
+ T('travel','Airports you fly from, and places you go often',{show:()=>['Morning commute time','Drive time to any address','Train and bus arrivals','Flight tracking'].some(v=>has('onthego',v))}),
+ M('around','Weather and warnings',['Weather and radar','Severe weather banner','Hurricane and flood alerts','Air quality and pollen','Power or internet outage alerts']),
+ M('fun','Just for you',['Family photos on the screen','Sports scores','News headlines','Rocket launches','Electric car charging'])
+]},
+{t:'Guests',show:SHORT,q:[
+ M('guest','For guests',['Door code for each stay','Guest Wi-Fi code on a screen','Simple light and AC buttons','Thermostat limits','AC set back between stays','Noise level alerts','Welcome screen with house info']),
+ T('manager','Who manages stays and turnovers? Which booking site or calendar?')
+]},
+{t:'What you own',q:[
+ q('devices','Smart gadgets already there','rows',null,{cols:[['What is it'],['Brand'],['Room']],h:'Bulbs, plugs, speakers, cameras, locks, thermostat. Skip if none.'}),
+ O('hub','Is there a small hub or bridge plugged into the router (e.g. Philips Hue)?',['Yes','No','Not sure']),
+ O('buyStyle','If new devices are needed',['Quickest setup: you pick proven brands','I have brands I prefer','Keep using what I have']),
+ T('brands','Which brands?',{show:()=>A.buyStyle==='I have brands I prefer'}),
+ M('photos','Photos you can text over',['Router','Thermostat','Light switches','Front door','Each room'])
+]},
+{t:'Control',q:[
+ M('ctl','How do you expect to control the home?',['Dedicated wall tablet','Tablet on a table or counter','iPhone','Android phone','Apple Watch','Talking to a speaker','Wall buttons or remotes','TV screen','Computer','Mostly automatic']),
+ O('ctlMain','Which will you use most?',['Dedicated tablet','Phone','Voice','Buttons / switches','Automatic','Not sure']),
+ M('ctlWho','Who else needs to control it?',['Just me','Partner / family','Children','Guests','Cleaner / maintenance','Property manager']),
+ O('ctlGuest','What can guests or visitors do?',['Normal switches only','Lights and temperature only','Almost everything','No guests'],{show:()=>['Guests','Cleaner / maintenance','Property manager'].some(v=>has('ctlWho',v))}),
+ O('ctlNoPhone','Must it work for someone without a phone or app?',['Yes','No','Not sure']),
+ O('tablet','The tablet',['I have an iPad','I have an Android tablet','I need one','Not sure'],{show:TAB}),
+ T('tabletModel','Tablet model and size, if you know it',{show:TAB}),
+ O('mount','How should the tablet sit?',['Mounted on the wall','On a stand','Either is fine'],{show:TAB}),
+ T('tabletSpot','Where should it go, and is there an outlet nearby?',{show:TAB}),
+ O('remote','Control it when you are away from home?',['Yes, a small monthly fee is OK','Yes, but no monthly fee','No, only at home','Tell me more'])
+]},
+{t:'Screen details',q:[
+ O('orient','Which way will the tablet face?',['Sideways (landscape)','Upright (portrait)','Not sure'],{show:TAB}),
+ O('fitScroll','Should every page fit on the tablet without scrolling?',['Yes, every page fits on one screen','A little scrolling is OK','Does not matter'],{show:TAB}),
+ O('longNames','If a name is too long for its button',['Shrink the text','Wrap to two lines','Use a shorter name','Ask me'],{h:'We never cut names off with "...".'}),
+ O('idleAfter','When nobody touches the tablet, go back to the Home page after',['2 minutes','10 minutes','30 minutes','Never'],{show:TAB}),
+ M('idleExcept','...but stay on the current page while',['Music is playing','Watching a camera','A trip or flight is being tracked'],{show:()=>TAB()&&!!A.idleAfter&&A.idleAfter!=='Never'}),
+ O('idleScreen','When nobody is around, the screen should',['Stay on','Dim','Go black','Go black, wake when someone walks up'],{show:TAB}),
+ O('charge','Tablet charging',['Always plugged in','Smart plug that stops around 90% to protect the battery','Not sure'],{show:TAB}),
+ L('timePage','Should a different page show at certain times?',{h:'e.g. weekday mornings show the commute; bedtime shows a goodnight button.',show:TAB}),
+ M('layouts','Which screens must look right?',['Wall tablet','iPhone','Android phone','iPad','Computer']),
+ O('phoneView','On a phone',['Same pages as the tablet','A simpler phone version','Phone not needed']),
+ O('homeMax','How busy should the Home page be?',['Very little: weather and a few buttons','Medium','Everything at a glance']),
+ L('homeNot','Anything that should NOT be on the Home page (keep it on its own page)?',{h:'e.g. outdoor temperature when the forecast already shows it.'})
+]},
+{t:'Style rules',q:[
+ O('tone','Color feel',['Muted and elegant','Soft and bright','Bold and colorful','Black, white and grey','Match my furniture (I will send a photo)']),
+ O('meaning','Should colors keep their usual meaning? (red = alert, amber = warning, blue = cold, green = OK)',['Yes, always','No, decoration only','Not sure']),
+ M('neverColors','Colors you never want to see',['Pink','Purple','Orange','Gold / yellow','Neon','Bright red','All grey','None, any color is fine']),
+ O('alertColor','When a camera sees motion or someone rings the bell, its button should',['Glow red','Glow in the theme color','Show a small dot only','Not change']),
+ O('alertHold','How long should it stay highlighted?',['30 seconds','2 minutes','5 minutes','Until I look at it']),
+ O('tapFx','When you tap a button',['Quick flash and a small vibration','Only on buttons that do not visibly change','No effects']),
+ O('season','Seasonal touches',['Falling leaves, snow and so on','Seasonal colors only','None']),
+ O('nameStyle','How should lights be named on screen?',['Room + type, e.g. "Kitchen Overhead"','By furniture, e.g. "Nightstand Lamp"','By person, e.g. "His Lamp" / "Her Lamp"','A mix, I will list them']),
+ O('multiBulb','A lamp or fixture with several smart bulbs should be',['One button for the whole lamp','A button for each bulb']),
+ L('groups','Lights that should always turn on and off together',{h:'e.g. both nightstand lamps; the four kitchen ceiling bulbs.'}),
+ T('allOffSkip','Lights the "all off" button should NOT turn off',{h:'e.g. outdoor or entry light.'}),
+ M('musicCtl','Music controls you want on screen',['Play / pause','Skip','Volume','Bass and treble','Pick speakers / group rooms','Favorite stations','Like / dislike','Sleep timer','Just the basics']),
+ T('announce','Which speaker should announce the doorbell, and how loud?'),
+ T('quiet','Quiet hours (no announcements or sounds)',{h:'e.g. 10 PM to 7 AM'}),
+ M('wxTop','Weather details that matter most',['How much rain','Chance of rain','Feels-like temperature','Wind','Storm or hurricane alerts','Snow','UV','Humidity','Air quality / pollen','Sunrise and sunset'],{max:4}),
+ T('wxPlaces','Weather for which places?',{h:'e.g. this home, another home, work.'}),
+ M('phoneAlerts','Send to my phone',['Doorbell','Motion at night','Water leak','Door left open','Delivery arrived','Low battery','Nothing']),
+ O('keepApps','After setup, will you still use the original apps (Hue, Ring, thermostat app...)?',['Yes, side by side','No, one place for everything','Not sure'],{h:'Two apps fighting over one device causes trouble, so each device gets one controller.'}),
+ O('askFirst','Before adding free add-on software or any paid subscription',['Ask me each time','Go ahead with free ones, ask for paid','Go ahead']),
+ O('acctEmail','Accounts for this home should use',['My main email','A separate email just for this home','Not sure']),
+ O('changeWay','After it is built, how will you ask for changes?',['Text or call','A shared list','Not sure'])
+]},
+{t:'Budget & wishes',q:[
+ O('budget','Equipment budget',['Under $500','$500–1,500','$1,500–5,000','More than $5,000','Show me options']),
+ L('wish','What do you wish the home did on its own?'),
+ L('else','Anything else?')
+]},
+{t:'Send',review:true,q:[]}
+];
+/* ---------- device discovery ---------- */
+const DISC='Discover it for me', NONE='None';
+const INV=[
+ ['apps','Smart home apps','Swipe through your phone and look for any of these.',['Apple Home','Google Home','Amazon Alexa','SmartThings','Philips Hue','Ring','Nest','Sonos','Smart Life / Tuya','Kasa / Tapo','Wyze','Eufy','Blink','Arlo','Govee','LIFX','Lutron','ecobee','myQ','Home Assistant','Homebridge']],
+ ['bulbs','Bulbs and light strips','The app you use to change them usually names the brand.',['Philips Hue','LIFX','Govee','WiZ','Cync (GE)','Kasa / Tapo','Wyze','Nanoleaf','IKEA','Sengled','Feit']],
+ ['switches','Wall switches and dimmers','Look for a logo on the switch, often under the cover plate.',['Lutron Caseta','Lutron RadioRA','Leviton','Kasa / Tapo','GE / Jasco','Inovelli','Brilliant','Wemo','Zooz','Regular switches only']],
+ ['plugs','Smart plugs and outlets','The brand is usually printed on the plug.',['Kasa / Tapo','Amazon','Wemo','Wyze','Govee','Meross','Eve']],
+ ['hubs','Hubs and bridges','Small boxes plugged in near the router.',['Hue Bridge','Lutron Bridge','SmartThings hub','Bond (fans)','Aqara','IKEA hub','HomePod / Apple TV','Echo with hub','Zigbee or Z-Wave stick']],
+ ['cams','Cameras and doorbells','Check the front door, porch and any app that shows video.',['Ring','Nest','Arlo','Blink','Eufy','Reolink','Wyze','UniFi','SimpliSafe']],
+ ['locks','Door locks','Look at the inside of the lock for a brand name.',['August','Yale','Schlage','Kwikset','Aqara','Level','Regular keys only']],
+ ['hvac','Thermostats and AC','The thermostat face or AC remote shows the brand.',['Nest','ecobee','Honeywell','Sensi','Midea','LG ThinQ','GE SmartHQ','Sensibo','Mini-split app','Basic, not smart']],
+ ['speakers','Speakers and audio','Anything that plays music or answers when you talk.',['Sonos','HomePod','Amazon Echo','Nest speaker','Bose','Denon HEOS','WiiM','Bluetooth only']],
+ ['tvs','TVs and streaming','The TV brand and any box or stick plugged into it.',['Apple TV','Roku','Fire TV','Google TV','Samsung','LG','Sony','Vizio']],
+ ['alarm','Alarm and sensors','Keypads, smoke detectors, leak or door sensors.',['SimpliSafe','ADT','Ring Alarm','Aqara sensors','Nest Protect','First Alert smart','Water leak sensors','Other monitored alarm']],
+ ['shades','Garage and blinds','Garage opener and any motorized shades.',['myQ','Genie Aladdin','Meross garage','Lutron Serena','Hunter Douglas','SwitchBot','IKEA blinds']],
+ ['appl','Appliances and vacuums','Washer, dryer, fridge, oven or robot vacuum with an app.',['SmartThings appliances','LG ThinQ','GE SmartHQ','Whirlpool','Roomba','Roborock','Bosch Home Connect']],
+ ['outdoor','Outdoor, pool and energy','Sprinklers, pool controls, car charger or solar.',['Rachio','Rain Bird','Pentair pool','Hayward pool','Tesla charger','ChargePoint','Enphase solar','Emporia energy']]
+];
+const invKey=k=>'inv_'+k;
+{
+ const own=STEPS.splice(STEPS.findIndex(s=>s.t==='What you own'),1)[0];
+ const rest=own.q.filter(f=>f.id!=='hub');
+ rest[0].h='Something we missed, or a device you can describe but not name. Skip if none.';
+ own.note='You do not need to know any of this, or what to install. Tap what you recognize. For the rest, choose "Discover it for me" and your installer identifies it on site. Names only, never passwords.';
+ own.q=INV.map(([k,label,h,o])=>M(invKey(k),label,[DISC,NONE,...o],{h,inv:true})).concat(rest);
+ STEPS.splice(STEPS.findIndex(s=>s.t==='Internet')+1,0,own);
+}
+const devicesFound=()=>INV.reduce((n,[k])=>n+((A[invKey(k)]||[]).filter(v=>v!==DISC&&v!==NONE&&!/only$|^Basic/.test(v)).length),0);
+/* anything flagged for discovery, or left blank, goes on the installer's list */
+const toDiscover=()=>INV.filter(([k])=>{const v=A[invKey(k)]||[];return !v.length||v.includes(DISC)}).map(([,label])=>label);
+/* ---------- draft install plan: worked out for the installer, never asked of the client ---------- */
+const O_='Built in', C_='Community add-on: client approves first', K_='Check the model first';
+/* [question id, answer, what to set up, kind] */
+const RULES=[
+ ['inv_bulbs','Philips Hue','Philips Hue (press the bridge button to pair)',O_],['inv_apps','Philips Hue','Philips Hue (press the bridge button to pair)',O_],['inv_hubs','Hue Bridge','Philips Hue (press the bridge button to pair)',O_],
+ ['inv_bulbs','LIFX','LIFX',O_],['inv_bulbs','WiZ','WiZ',O_],['inv_bulbs','Govee','Govee lights (local control varies)',K_],['inv_bulbs','Nanoleaf','Nanoleaf',O_],
+ ['inv_bulbs','Kasa / Tapo','TP-Link Kasa / Tapo',O_],['inv_plugs','Kasa / Tapo','TP-Link Kasa / Tapo',O_],['inv_switches','Kasa / Tapo','TP-Link Kasa / Tapo',O_],
+ ['inv_switches','Lutron Caseta','Lutron Caseta',O_],['inv_hubs','Lutron Bridge','Lutron Caseta',O_],['inv_switches','Lutron RadioRA','Lutron RadioRA',K_],
+ ['inv_switches','Leviton','Leviton switches',K_],['inv_switches','Wemo','Wemo (vendor cloud has ended; local only)',K_],['inv_plugs','Wemo','Wemo (vendor cloud has ended; local only)',K_],
+ ['inv_hubs','Bond (fans)','Bond',O_],['inv_hubs','SmartThings hub','SmartThings',O_],['inv_hubs','Zigbee or Z-Wave stick','Zigbee / Z-Wave radio',K_],
+ ['inv_hubs','HomePod / Apple TV','Apple TV / HomePod',O_],['inv_tvs','Apple TV','Apple TV / HomePod',O_],['inv_speakers','HomePod','Apple TV / HomePod',O_],
+ ['inv_apps','Apple Home','HomeKit Bridge (chosen devices only, no duplicates)',O_],['inv_apps','Homebridge','Decide Homebridge or Home Assistant per device',K_],
+ ['inv_speakers','Sonos','Sonos',O_],['inv_speakers','Amazon Echo','Alexa speaker control',C_],['inv_speakers','Nest speaker','Google Cast',O_],['inv_speakers','WiiM','WiiM',O_],['inv_speakers','Denon HEOS','HEOS',O_],
+ ['inv_tvs','Roku','Roku',O_],['inv_tvs','Fire TV','Fire TV (turn on debugging on the TV)',K_],['inv_tvs','Google TV','Google TV remote',O_],['inv_tvs','Samsung','Samsung TV',K_],['inv_tvs','LG','LG webOS TV',O_],
+ ['inv_cams','Ring','Ring (imports every location on the account)',O_],['inv_cams','Reolink','Reolink',O_],['inv_cams','UniFi','UniFi Protect',O_],['inv_cams','Blink','Blink',O_],['inv_cams','Eufy','Eufy cameras',C_],['inv_cams','Wyze','Wyze cameras',C_],['inv_cams','Arlo','Arlo cameras',C_],
+ ['inv_cams','Nest','Google Nest (developer registration and one-time fee)',K_],['inv_hvac','Nest','Google Nest (developer registration and one-time fee)',K_],
+ ['inv_locks','August','August / Yale lock',K_],['inv_locks','Yale','August / Yale lock',K_],['inv_locks','Aqara','Aqara lock over Matter',K_],['inv_locks','Schlage','Schlage lock',K_],['inv_locks','Kwikset','Kwikset lock',K_],
+ ['inv_hvac','ecobee','ecobee',K_],['inv_hvac','Honeywell','Honeywell thermostat',K_],['inv_hvac','Sensi','Sensi thermostat',K_],['inv_hvac','Midea','Midea AC',C_],['inv_hvac','LG ThinQ','LG ThinQ',O_],['inv_appl','LG ThinQ','LG ThinQ',O_],['inv_hvac','GE SmartHQ','GE SmartHQ',C_],['inv_appl','GE SmartHQ','GE SmartHQ',C_],['inv_hvac','Sensibo','Sensibo',O_],
+ ['inv_alarm','SimpliSafe','SimpliSafe',O_],['inv_alarm','Ring Alarm','Ring Alarm',K_],['inv_alarm','ADT','ADT alarm',K_],
+ ['inv_shades','myQ','Garage: myQ blocks outside control, plan a local add-on controller',K_],['inv_shades','Genie Aladdin','Genie garage',K_],['inv_shades','Meross garage','Meross garage',C_],['inv_shades','Lutron Serena','Lutron Caseta',O_],['inv_shades','Hunter Douglas','Hunter Douglas shades',K_],['inv_shades','SwitchBot','SwitchBot',O_],
+ ['inv_appl','Roomba','iRobot Roomba',K_],['inv_appl','Roborock','Roborock',O_],['inv_appl','SmartThings appliances','SmartThings',O_],['inv_appl','Whirlpool','Whirlpool appliances',K_],['inv_appl','Bosch Home Connect','Home Connect',O_],
+ ['inv_outdoor','Rachio','Rachio sprinklers',O_],['inv_outdoor','Rain Bird','Rain Bird sprinklers',O_],['inv_outdoor','Pentair pool','Pool controller',K_],['inv_outdoor','Hayward pool','Pool controller',K_],['inv_outdoor','Tesla charger','Tesla Wall Connector',K_],['inv_outdoor','ChargePoint','ChargePoint charger',C_],['inv_outdoor','Enphase solar','Enphase solar',O_],['inv_outdoor','Emporia energy','Emporia energy monitor',C_],
+ ['cal','Google Calendar','Google Calendar (client signs in)',O_],['cal','Apple (iCloud) Calendar','Calendar link for Apple calendar',O_],['cal','Outlook / work calendar','Calendar link for Outlook',K_],['cal','Airbnb / VRBO booking calendar','Calendar link for bookings',O_],
+ ['daily','Street cleaning parking','City street-cleaning calendar',K_],['daily','Trash and recycling days','Trash day calendar and reminder',O_],['daily','Shared grocery and to-do list','Shared to-do list',O_],
+ ['onthego','Drive time to any address','Waze Travel Time',O_],['onthego','Morning commute time','Waze Travel Time',O_],['onthego','Flight tracking','Flight tracker',C_],['onthego','Train and bus arrivals','Local transit board',K_],['onthego','Package deliveries','Delivery list',K_],
+ ['around','Weather and radar','Weather and radar',O_],['around','Severe weather banner','Official weather warnings banner',K_],['around','Air quality and pollen','Air quality source',K_],
+ ['fun','Rocket launches','Launch Library',O_],['fun','Family photos on the screen','Photo screensaver',K_],['fun','Sports scores','Sports scores',C_]
+];
+function plan(){
+ const found=new Map();
+ RULES.forEach(([k,v,what,kind])=>{const f=STEPS.flatMap(s=>s.q).find(f=>f.id===k);if(f&&visible(f)&&has(k,v))found.set(what,kind)});
+ const base=[
+  'Server: details supplied by the integrator',
+  'Backups, then updates',
+  A.remote==='Yes, a small monthly fee is OK'?'Home Assistant Cloud for away access':A.remote==='No, only at home'?'Home network access only':'Away access: discuss options'
+ ];
+ return {base,items:[...found].map(([what,kind])=>({what,kind}))};
+}
+function planText(){
+ const p=plan();
+ let s='\nDRAFT SETUP PLAN (for the installer; verify on site before installing)\n'+p.base.map(x=>'- '+x).join('\n')+'\n';
+ [O_,K_,C_].forEach(kind=>{const l=p.items.filter(i=>i.kind===kind);if(l.length)s+='\n'+kind+':\n'+l.map(i=>'- '+i.what).join('\n')+'\n'});
+ return s+'\nClient always: types own passwords and codes, and approves each new install.\n';
+}
+/* setup questions anyone can answer */
+{
+ const net=STEPS.find(s=>s.t==='Internet');
+ net.q.push(
+  O('onsite','Who can plug things in and press buttons at the home?',['I can','A family member or friend','A cleaner or property manager','Nobody yet','Not sure']),
+  O('session','How would you like setup to happen?',['Remote session while I watch','Someone visits','Whatever you recommend']));
+ const rules=STEPS.find(s=>s.t==='Style rules').q.find(f=>f.id==='askFirst');
+ rules.label='When something new needs to be installed';rules.o=['Ask me each time','Show me the full list to approve first','Explain it, then ask'];
+}
+/* ---------- the long tail: property features and more gear, so nothing is left off ---------- */
+{
+ const protect={t:'Protect',note:'Switch on anything you have or might want. Smart sensors add alerts; they do not replace code-required smoke and CO alarms.',q:[
+  M('gates','Gates and entry',['Driveway gate','Side or walk-in gate','Video intercom','Entry keypad','Garage door','Package locker or mailbox','Not needed']),
+  M('water','Water and flood',['Water leak sensors','Automatic water shutoff','Flood sensor','Sump pump monitor','Water heater alerts','Frozen pipe warning','Water use tracking','Not needed']),
+  M('safety','Fire and air safety',['Smoke and CO alerts','Gas leak sensor','Air quality sensor','Radon monitor','Panic button','Not needed']),
+  M('sensing','Security sensors',['Motion sensors','Door and window sensors','Room presence','Glass break sensor','Temperature and humidity','Safe or cabinet sensor','Not sure']),
+  M('comfortx','Comfort extras',['Ceiling fans','Motorized blinds','Air purifier','Humidifier or dehumidifier','Fireplace','Heated floors or towel rail','Not needed']),
+  M('yard','Yard, pool and outdoors',['Sprinklers','Landscape lighting','Pool pump and heater','Pool safety alarm','Hot tub','Weather station','Robot mower','Awning or shutters','Not needed']),
+  M('power','Power and energy',['Energy monitoring','Solar panels','Home battery','Generator','Car charging','Battery backup for internet','Not needed']),
+  M('pets','Pets',['Pet feeder','Pet door','Pet camera','Litter box alerts','No pets'])
+ ]};
+ STEPS.splice(STEPS.findIndex(s=>s.t==='What you want')+1,0,protect);
+ const sec=STEPS.find(s=>s.t==='What you want').q.find(f=>f.id==='security');
+ sec.label='Cameras, locks and alarm';sec.o=['Video doorbell','Outdoor cameras','Indoor cameras','Smart door lock','Alarm system','Not interested'];
+ Object.assign(DESC,{
+  'Driveway gate':'Open, close and see its status','Video intercom':'Answer the gate from anywhere','Entry keypad':'Codes for family and guests','Package locker or mailbox':'Know when something lands',
+  'Water leak sensors':'Under sinks, washer, water heater','Automatic water shutoff':'Closes the main if it detects a leak','Flood sensor':'Basement, garage or ground floor','Sump pump monitor':'Warns if the pump stops','Frozen pipe warning':'Alerts when it gets too cold',
+  'Smoke and CO alerts':'Hear about an alarm when away','Room presence':'Knows when a room is in use','Pool safety alarm':'Gate or water-entry alert'});
+ const extra=[
+  ['gateg','Gates, intercom and keypads','The opener box or keypad usually has the brand.',['LiftMaster / myQ','Ghost Controls','Mighty Mule','Viking','Nice','DoorBird','ButterflyMX','DoorKing','Manual gate']],
+  ['waterg','Water, leak and flood gear','Check the main water pipe, water heater and under sinks.',['Moen Flo','Phyn','Flume','YoLink','Aqara leak','Govee leak','Eve Water Guard','Sump pump alarm','Rheem water heater','A. O. Smith water heater']],
+  ['safetyg','Smoke, CO and air monitors','Read the label on each ceiling detector.',['Nest Protect','First Alert','Kidde','X-Sense','Airthings','Basic detectors only']],
+  ['sensorg','Motion and contact sensors','Small white pucks on doors, windows or walls.',['Aqara','Ring','SmartThings','Philips Hue motion','YoLink','Eve','SwitchBot','Z-Wave sensors']],
+  ['netg','Wi-Fi, network and backup','The router and any extra Wi-Fi pods.',['Internet provider router','eero','Google Nest Wifi','Netgear Orbi','TP-Link Deco','UniFi','Asus','Linksys','APC / CyberPower battery','Synology storage']],
+  ['airg','Fans, air and heat','Remotes and labels on fans, purifiers and heaters.',['Hunter fan','Minka-Aire fan','Big Ass Fans','Dyson','Levoit','Space heater','Electric fireplace','Gas fireplace']],
+  ['yardg','Weather, mower and power','Equipment outside and by the electrical panel.',['Tempest weather','Ambient Weather','Ecowitt','Husqvarna mower','Worx mower','Generac generator','Kohler generator','Tesla Powerwall','Span panel','Sense monitor']],
+  ['buttong','Buttons, remotes and screens','Wall remotes, smart displays and spare tablets.',['Hue buttons','Lutron Pico','Flic buttons','SwitchBot buttons','Echo Show','Nest Hub','iPad','Fire tablet','Android tablet']],
+  ['avg','Home theater, games and office','Anything else under or around the TV and desk.',['Denon / Marantz receiver','Yamaha receiver','Soundbar','Projector','Samsung Frame TV','PlayStation','Xbox','Network printer']],
+  ['petg','Pet gear and vehicles','Pet gadgets and any car with an app.',['Petlibro feeder','SureFeed','Litter-Robot','Furbo camera','Smart pet door','Tesla car','Other connected car']]
+ ];
+ INV.push(...extra);
+ const dev=STEPS.find(s=>s.t==='What you own'),at=dev.q.findIndex(f=>!f.inv);
+ dev.q.splice(at,0,...extra.map(([k,label,h,o])=>M(invKey(k),label,[DISC,NONE,...o],{h,inv:true})));
+}
+const MORE_RULES=[
+ ['gates','Driveway gate','Driveway gate control (confirm opener and a safe relay)',K_],['gates','Side or walk-in gate','Side gate sensor or lock',K_],['gates','Video intercom','Video intercom',K_],['gates','Entry keypad','Entry keypad and codes',K_],['gates','Garage door','Garage door control',K_],['gates','Package locker or mailbox','Mailbox sensor',O_],
+ ['water','Water leak sensors','Leak sensors and alerts',O_],['water','Automatic water shutoff','Water shutoff valve (plumber may be needed)',K_],['water','Flood sensor','Flood sensor and official flood warnings',O_],['water','Sump pump monitor','Sump pump monitor',K_],['water','Water heater alerts','Water heater alerts',K_],['water','Frozen pipe warning','Freeze warning',O_],['water','Water use tracking','Water meter tracking',K_],
+ ['safety','Smoke and CO alerts','Smoke and CO alerts (keep certified alarms)',K_],['safety','Gas leak sensor','Gas leak sensor',K_],['safety','Air quality sensor','Air quality sensor',O_],['safety','Radon monitor','Radon monitor',K_],['safety','Panic button','Panic button',O_],
+ ['sensing','Motion sensors','Motion sensors',O_],['sensing','Door and window sensors','Door and window sensors',O_],['sensing','Room presence','Presence sensors',K_],['sensing','Temperature and humidity','Room climate sensors',O_],
+ ['comfortx','Motorized blinds','Motorized blinds',K_],['comfortx','Ceiling fans','Ceiling fan control',K_],['comfortx','Fireplace','Fireplace control (safety review first)',K_],
+ ['yard','Sprinklers','Sprinkler controller',K_],['yard','Pool pump and heater','Pool controller',K_],['yard','Pool safety alarm','Pool alert (adds to, never replaces, physical barriers)',K_],['yard','Weather station','Weather station',K_],
+ ['power','Energy monitoring','Energy dashboard and meter',O_],['power','Solar panels','Solar monitoring',K_],['power','Home battery','Home battery monitoring',K_],['power','Generator','Generator status',K_],['power','Car charging','Car charger',K_],['power','Battery backup for internet','UPS for hub and router',O_],
+ ['inv_waterg','Moen Flo','Moen Flo',C_],['inv_waterg','Flume','Flume water monitor',O_],['inv_waterg','YoLink','YoLink hub and sensors',O_],['inv_sensorg','YoLink','YoLink hub and sensors',O_],['inv_waterg','Phyn','Phyn water monitor',K_],
+ ['inv_gateg','LiftMaster / myQ','Garage: myQ blocks outside control, plan a local add-on controller',K_],['inv_gateg','DoorBird','DoorBird intercom',O_],
+ ['inv_netg','UniFi','UniFi Network',O_],['inv_netg','Synology storage','Synology storage',O_],['inv_yardg','Tesla Powerwall','Tesla Powerwall',O_],['inv_yardg','Tempest weather','Tempest weather station',O_],['inv_yardg','Ecowitt','Ecowitt weather station',O_],['inv_yardg','Sense monitor','Sense energy monitor',O_],['inv_airg','Big Ass Fans','Big Ass Fans',O_]
+];
+RULES.push(...MORE_RULES);
+/* ---------- project type and existing control systems ---------- */
+const HASSYS=()=>picks('syslist').length>0;
+const BUILDING=()=>['New construction','Major renovation'].includes(A.projtype);
+{
+ const project={t:'Project',note:'What kind of job this is, and anything we have to work with. "Not sure" is always fine.',q:[
+  O('projtype','What kind of project is this?',['Retrofit of a finished home','New construction','Major renovation','Brownfield: a smart system is already installed','Not sure']),
+  O('stage','What stage is the construction?',['Still designing','Before wiring (rough-in)','Walls open, wiring under way','Walls closed','Finished'],{show:BUILDING}),
+  M('syslist','Is there an existing control system?',['Crestron','Control4','Savant','Lutron HomeWorks','Lutron RadioRA','RTI','URC','AMX','Elan','KNX','Vivint','Hubitat','SmartThings','Home Assistant','Homebridge','Other system','Not sure','None']),
+  T('sysmodel','Processor or controller model, if you can find it',{h:'Usually a box in a closet or rack. A photo works too.',show:HASSYS}),
+  O('sysplan','What should happen to the existing system?',['Keep it and connect to it','Replace it in phases','Replace it completely','Recommend for me'],{show:HASSYS}),
+  M('sysruns','What does it control today?',['Lighting','Shades','Climate','Audio and video','Security and cameras','Gates and doors','Pool','Not sure'],{show:HASSYS}),
+  O('sysstate','How well does it work?',['Works well','Partly working','Mostly broken','Not sure'],{show:HASSYS}),
+  T('dealer','Who installed or programs it? Company name',{show:HASSYS}),
+  O('sysaccess','Can you get programmer files or installer help?',['Yes','Installer is willing to help','No, installer is gone or unwilling','Not sure'],{show:HASSYS}),
+  M('wiringin','What is wired in the walls?',['Network cable to rooms','Speaker wire','Central equipment rack or closet','Central lighting panel','Shade wiring','Alarm sensor wiring','Camera cabling','Nothing special','Not sure']),
+  M('trades','Who else is on the job?',['General contractor','Electrician','AV installer','Architect or designer','Plumber','Pool company','Nobody else'],{}),
+  M('drawings','Documents you can share',['Floor plans','Electrical or lighting plan','Equipment list','Old programming notes','None'])
+ ]};
+ STEPS.splice(1,0,project);
+ Object.assign(DESC,{'Retrofit of a finished home':'Add smarts with little or no construction','New construction':'We can plan wiring before the walls close','Major renovation':'Some walls or ceilings will be open','Brownfield: a smart system is already installed':'Extend, connect or replace what is there'});
+}
+const SYS_RULES=[
+ ['Crestron','Crestron (model-dependent; likely needs dealer programming)',K_],['Control4','Control4 (partial control; confirm controller and OS version)',K_],['Savant','Savant (limited outside control; confirm with dealer)',K_],
+ ['Lutron HomeWorks','Lutron HomeWorks (confirm generation and processor)',K_],['Lutron RadioRA','Lutron RadioRA (confirm generation)',K_],['RTI','RTI controller: check what it can share',K_],['URC','URC controller: check what it can share',K_],['AMX','AMX controller: check what it can share',K_],['Elan','Elan controller: check what it can share',K_],
+ ['KNX','KNX (needs the project file and an IP interface)',K_],['Vivint','Vivint',C_],['Hubitat','Hubitat',C_],['SmartThings','SmartThings',O_],['Home Assistant','Existing Home Assistant: back up and audit first',K_],['Homebridge','Decide Homebridge or Home Assistant per device',K_],['Other system','Unlisted control system: identify it',K_]
+];
+RULES.push(...SYS_RULES.map(([v,w,k])=>['syslist',v,w,k]));
+/* ---------- build spec: the answers arranged the way a build is done ---------- */
+/* remove questions the device scanner already covers, and anything the integrator supplies */
+{
+ const drop=['media','thermo','computer'];
+ STEPS.forEach(s=>s.q=s.q.filter(f=>!drop.includes(f.id)));
+ const use=STEPS.flatMap(s=>s.q).find(f=>f.id==='use');
+ use.label='Which describes the home?';use.o=['I own it and live there','I rent it and live there','I own it and a long-term tenant lives there','It is a vacation / short-term rental','Something else'];
+}
+/* online accounts */
+{
+ const own=STEPS.find(s=>s.t==='What you own');
+ own.q.push(
+  O('accAccess','Do you have access to all your online smart home accounts?',['Yes, all of them','Most of them','Only a few','Someone else holds them','Not sure'],{h:'The sign-ins for your device apps, such as lights, cameras, locks and thermostat. Never type a password here.'}),
+  T('accMissing','Which accounts can you not get into?',{h:'App or company names only. No passwords.',show:()=>!!A.accAccess&&A.accAccess!=='Yes, all of them'}),
+  O('accNew','Can you create new service accounts for this new system?',['Yes, I can create them','Yes, with help','I want a new email just for the home','No','Not sure'],{h:'For example Home Assistant remote access or a calendar link. You own them and type the passwords.'})
+ );
+}
+/* server details: only shown to the integrator (page address ending in ?integrator) */
+const INTEGRATOR=PARAMS.has('integrator');
+/* the integrator may load another client's file: keep that client's code with it */
+const clientId=()=>(INTEGRATOR&&clientCode(A._client))||CLIENT;
+const today=()=>new Date().toLocaleDateString('en-CA');
+const IG=[
+ T('ig_url','Home Assistant address',{h:'e.g. http://homeassistant.local:8123'}),
+ O('ig_host','Install type',['Home Assistant OS on dedicated hardware','Virtual machine','Home Assistant Green / Yellow','Container','To be decided']),
+ T('ig_ver','Home Assistant version'),
+ T('ig_net','Network notes',{h:'Reserved IP, VLAN, hub location.'}),
+ O('ig_remote','Remote access method',['Home Assistant Cloud','VPN','Local only','To be decided']),
+ L('ig_notes','Integrator notes',{h:'No passwords, tokens or keys. Those are typed into Home Assistant directly.'}),
+
+];
+if(INTEGRATOR)STEPS.splice(STEPS.length-1,0,{t:'Integrator',note:'Your side of the build. Load a client blueprint, then add server details.',loader:true,q:IG});
+
+const PAGES=()=>{const p=['Home'],any=(...k)=>k.some(x=>picks(x).length);
+ if(picks('rooms').length)p.push('Rooms');if(any('lights'))p.push('Lighting');if(any('cooling','comfortx'))p.push('Comfort');
+ if(any('security','safety','sensing','water'))p.push('Safety');if(any('gates'))p.push('Entry');if(any('yard'))p.push('Outdoors');if(any('power'))p.push('Energy');
+ if(any('inv_speakers','inv_tvs'))p.push('Media');if(any('onthego'))p.push('Travel');if(SHORT()&&any('guest'))p.push('Guests');return p};
+/* [question, answer, trigger, action] */
+const AUTOS=[
+ ['lights','Turn on by motion','Motion in a room','Lights on, off after quiet'],['lights','Schedules','Set times','Lights follow a schedule'],['lights','Outdoor lights','Sunset and sunrise','Outdoor lights on and off'],
+ ['water','Water leak sensors','Leak detected','Phone and speaker alert'],['water','Automatic water shutoff','Leak detected','Close main valve, then alert'],['water','Flood sensor','Water rising','Alert'],['water','Sump pump monitor','Pump fails or runs too long','Alert'],['water','Frozen pipe warning','Temperature near freezing','Alert'],
+ ['safety','Smoke and CO alerts','Smoke or CO alarm','Phone alert; lights on'],['safety','Gas leak sensor','Gas detected','Alert'],
+ ['gates','Driveway gate','Gate left open','Alert'],['gates','Garage door','Door left open','Alert'],['gates','Package locker or mailbox','Delivery opens it','Notify'],
+ ['yard','Sprinklers','Schedule, skip when rain is forecast','Water the yard'],['yard','Pool safety alarm','Pool gate or water entry','Urgent alert'],
+ ['pets','Litter box alerts','Box full','Notify'],
+ ['daily','Trash and recycling days','Evening before pickup','Reminder'],['daily','Street cleaning parking','Evening before cleaning, skipping holidays','Move-the-car reminder'],['daily','Laundry done','Cycle ends','Notify'],['daily','Home maintenance','Due date','Reminder'],
+ ['around','Severe weather banner','Official weather warning','Banner on the screen'],['around','Power or internet outage alerts','Outage','Notify'],
+ ['calUse','Reminders before events','Before a calendar event','Alert'],['calUse','Home reacts to your plans','Calendar event','Pre-set climate and lights'],['calUse','Flights onto a travel page','Flight appears on calendar','Track it'],
+ ['onthego','Rental car reminder','Flight booked with no car','Reminder'],
+ ['guest','Door code for each stay','Booking starts and ends','Enable then remove guest code'],['guest','AC set back between stays','Checkout','Set back climate']
+];
+const autos=()=>AUTOS.filter(([k,v])=>{const f=STEPS.flatMap(s=>s.q).find(f=>f.id===k);return f&&visible(f)&&has(k,v)});
+/* what still has to be learned before building */
+function openItems(){
+ const o=[],need=(c,t)=>{if(c)o.push(t)};
+ need(!A.projtype||A.projtype==='Not sure','Project type (retrofit, new build, renovation or brownfield)');
+ need(BUILDING()&&!A.stage,'Construction stage');need(A.projtype&&A.projtype.startsWith('Brownfield')&&!HASSYS(),'Which system is installed');
+ need(HASSYS()&&!A.sysmodel,'Existing system: processor / controller model');need(HASSYS()&&(!A.sysplan||A.sysplan==='Recommend for me'),'Existing system: keep, phase out or replace');
+ need(HASSYS()&&(!A.sysaccess||/^No|Not sure/.test(A.sysaccess)),'Existing system: programmer files or installer help');
+ need(!A.where,'City and ZIP (weather, drive times)');need(!picks('rooms').length,'Room list');need(!A.theme1,'Interface skin');
+ need(!A.isp&&!A.router,'Internet provider and router');need(picks('rooms').length&&!A.roomNotes,'Lights per room');
+ need(!A.ctl||!A.ctl.length,'How the home will be controlled');need(TAB()&&!A.tabletModel,'Tablet model and size');
+ need(!A.onsite||/Nobody|Not sure/.test(A.onsite),'Who can pair devices on site');
+ need(picks('cooling').length&&!picks('inv_hvac').length,'Thermostat / AC brand');
+ need(picks('lights').length&&!['inv_bulbs','inv_switches','inv_plugs'].some(k=>picks(k).length),'Lighting hardware (none identified)');
+ need(picks('water').length&&!picks('inv_waterg').length,'Water sensor / valve hardware');
+ need(picks('gates').length&&!picks('inv_gateg').length,'Gate or garage hardware');
+ need(!A.accAccess||A.accAccess!=='Yes, all of them','Access to existing smart home accounts'+(A.accMissing?': '+A.accMissing:''));
+ need(!A.accNew||!/^Yes|new email/.test(A.accNew),'Whether new service accounts can be created');
+ need(!A.ig_url,'Integrator: Home Assistant server details');
+ return o;
+}
+function specText(){
+ const t=THEMES.find(x=>x.n===A.theme1),block=(h,l)=>l.length?'\n'+h+'\n'+l.map(x=>'- '+x).join('\n')+'\n':'';
+ let s='\n=== BUILD SPEC ===\n';
+ const ans=ids=>STEPS.flatMap(s=>s.q).filter(f=>ids.includes(f.id)&&visible(f)&&filled(A[f.id])).map(f=>f.label+': '+[].concat(A[f.id]).join(', '));
+ s+=block('Project and existing systems',ans(['projtype','stage','syslist','sysmodel','sysplan','sysruns','sysstate','dealer','sysaccess','wiringin','trades','drawings']));
+ s+=block('Accounts',ans(['accAccess','accMissing','accNew']));
+ s+=block('Dashboard pages',PAGES());
+ s+=block('Areas',picks('rooms'));
+ if(t)s+=block('Theme: '+t.n,['background '+t.bg,'text '+t.ink,'accent '+t.ac,'border '+t.bd,'corner radius '+t.r+'px','tile colors '+[...new Set(t.tiles)].join(', ')]);
+ s+=block('Automations',autos().map(([,v,when,then])=>v+': when '+when.toLowerCase()+' → '+then.toLowerCase()));
+ s+=block('Server (from integrator)',IG.map(f=>f.label+': '+(A[f.id]||'to be provided')));
+ s+=block('Open items',openItems());
+ const answers={};stepsNow().forEach(st=>st.q.filter(visible).forEach(f=>{if(filled(A[f.id]))answers[f.id]=A[f.id]}));
+ IG.forEach(f=>{if(A[f.id])answers[f.id]=A[f.id]});['theme1'].forEach(k=>{if(A[k])answers[k]=A[k]});
+ if(A.demo)answers.demo={...A.demo,current:demoStatus()};
+ return s+'\nMACHINE-READABLE ANSWERS\n'+JSON.stringify({form:'home-system-builder',version:2,client:clientId(),date:today(),answers})+'\n';
+}
+/* load a client's saved blueprint (integrator only); only known question ids are accepted */
+function loadBlueprint(text){
+ const line=text.split('\n').find(l=>l.startsWith('{"form":"home-system-builder"'));if(!line)return false;
+ let d;try{d=JSON.parse(line)}catch(e){return false}
+ if(!d.answers||typeof d.answers!=='object')return false;
+ const next={},str=x=>typeof x==='string';
+ STEPS.flatMap(s=>s.q).forEach(f=>{const v=d.answers[f.id];if(v==null)return;
+  if(f.type==='many'){if(Array.isArray(v))next[f.id]=v.filter(str)}else if(f.type==='rows'){if(Array.isArray(v))next[f.id]=v.filter(r=>r&&typeof r==='object')}else if(str(v))next[f.id]=v});
+ if(str(d.answers.theme1))next.theme1=d.answers.theme1;
+ const m=d.answers.demo;if(m&&['approved','changes'].includes(m.status)&&str(m.by)&&str(m.date)&&str(m.stamp))next.demo={status:m.status,by:m.by,date:m.date,stamp:m.stamp,custom:str(m.custom)?m.custom:'',notes:Object.fromEntries(Object.entries(m.notes||{}).filter(([,v])=>str(v)))};
+ next._client=clientCode(d.client);A=next;return true;
+}
+/* ---------- computer sizing ---------- */
+/* Amazon listings. Prices change: check the listing before ordering. */
+const PRICED='Nov 26, 2026';
+const GEAR={
+ green:['Home Assistant Green',219,'B0CXVKSG19'],
+ mini:['Beelink EQ14 mini PC, N150, 16 GB / 500 GB',379,'B0B3MSYJ8S'],
+ m4:['Mac mini M4, 16 GB / 256 GB (renewed)',659,'B0DTPPBN95'],
+ i5:['Beelink EQi13 mini PC, i5-13420H, 16 GB / 500 GB',509,'B0B9JRT7Q9'],
+ zigbee:['SONOFF Zigbee USB stick',29.9,'B0FMJD288B'],
+ zwave:['Home Assistant Z-Wave stick (only for Z-Wave devices)',79,'B0FL858V4Q'],
+ ups:['CyberPower battery backup, small',59.95,'B07GZR981Y'],
+ upsL:['CyberPower battery backup, 625VA',79.95,'B07GZR9DSK']
+};
+const TIERS={
+ starter:{name:'Starter',items:['green','zigbee','ups'],alt:null,note:'Ready to run out of the box.'},
+ standard:{name:'Standard',items:['mini','zigbee','upsL'],alt:null,note:'Install Home Assistant OS in place of the Windows it ships with.'},
+ performance:{name:'Performance',items:['i5','zigbee','upsL'],alt:null,note:'Install Home Assistant OS in place of the Windows it ships with.'}
+};
+const link=k=>'https://www.amazon.com/dp/'+GEAR[k][2];
+const money=n=>'$'+Math.round(n).toLocaleString('en-US');
+function computer(){
+ const cams=picks('security').filter(v=>/cameras|doorbell/i.test(v)).length+picks('inv_cams').length;
+ const voice=has('voice','Private voice that stays in the house');
+ const big=picks('rooms').length>7||devicesFound()>12||BUILDING();
+ let tier='starter',why='A smaller setup with the least to maintain.';
+ if(voice){tier='performance';why='Private voice needs a faster processor.';}
+ else if(HASSYS()){tier='performance';why='Running alongside an existing control system needs headroom.'}
+ else if(picks('inv_cams').length>2){tier='performance';why='Several camera brands need more headroom.'}
+ else if(big||cams>1||devicesFound()>5){tier='standard';why='A mid-size home with room to grow.'}
+ const t={...TIERS[tier]};
+ if(voice){t.alt='m4';t.note+=' For local AI voice, a Mac mini is the alternative.';}
+ return {...t,tier,why,total:t.items.reduce((n,k)=>n+GEAR[k][1],0)};
+}
+function computerText(){
+ const c=computer();
+ return '\nRECOMMENDED COMPUTER: '+c.name+' (about '+money(c.total)+' before tax, priced '+PRICED+')\n'+c.why+' '+c.note+'\n'
+  +c.items.concat(c.alt?[c.alt]:[]).map(k=>'- '+(k===c.alt?'Alternative computer: ':'')+GEAR[k][0]+' $'+GEAR[k][1]+' '+link(k)).join('\n')+'\n';
+}
+/* ---------- simulation: plays a day on the preview screen. Never changes saved answers. ---------- */
+const SAMPLE={name:'Sample',use:'It is a vacation / short-term rental',rooms:['Living room','Kitchen','Main bedroom','Pool area'],lights:['Dim them'],cooling:['Central air'],security:['Video doorbell','Smart door lock'],inv_speakers:['Sonos'],cal:['Airbnb / VRBO booking calendar'],daily:['Trash and recycling days'],onthego:['Drive time to any address','Package deliveries'],gates:['Driveway gate'],water:['Water leak sensors','Automatic water shutoff'],yard:['Sprinklers','Pool pump and heater'],around:['Weather and radar','Severe weather banner']};
+let sim=null;
+function simState(){
+ const mine=tiles().length>=3,src=mine?JSON.parse(JSON.stringify(A)):Object.assign({},SAMPLE,A.theme1?{theme1:A.theme1}:{});
+ return {mine,src};
+}
+function scenes(){
+ const any=(k,...v)=>v.some(x=>has(k,x)),lights=picks('lights').length,climate=picks('cooling').length,lock=any('security','Smart door lock'),bell=any('security','Video doorbell'),music=picks('inv_speakers').length,rental=SHORT()||any('cal','Airbnb / VRBO booking calendar'),room=picks('rooms')[0];
+ const S=[];const add=(time,title,tiles,note,alert)=>S.push({time,title,tiles,note,alert});
+ const st=(...pairs)=>Object.fromEntries(pairs.filter(Boolean));
+ add('7:00 AM','Good morning',st(lights&&['Lights','On 40%'],room&&[room,'Lights on'],climate&&['Climate','72°'],any('onthego','Morning commute time','Drive time to any address')&&['Travel','24 min']),any('daily','Trash and recycling days')?'Reminder: trash goes out tonight':'The home wakes up gently');
+ add('9:15 AM','Everyone leaves',st(lights&&['Lights','All off'],room&&[room,'Off'],climate&&['Climate','Saving 78°'],lock&&['Security','Locked']),lock?'Door locked, lights off':'Lights off, temperature set back');
+ if(picks('yard').length)add('11:00 AM','Yard and pool',st(['Yard & Pool',any('yard','Pool pump and heater')?'Pump running':'Watering']),'Outdoor schedules run on their own');
+ if(picks('water').length){const shut=any('water','Automatic water shutoff');add('2:10 PM','Water leak',st(['Water',shut?'Main shut off':'Leak found']),shut?'Leak under the sink: water shuts off and you are alerted':'Leak under the sink: you are alerted at once',true)}
+ if(picks('gates').length)add('2:45 PM','Gate arrival',st(['Gate','Opening']),any('gates','Video intercom')?'The intercom rings your phone, then the gate opens':'The gate opens for an expected arrival');
+ if(any('onthego','Package deliveries'))add('12:40 PM','Delivery',st(['Packages','Delivered']),'A package arrived at the door');
+ if(rental)add('3:00 PM','Guest check-in',st(climate&&['Climate','Cooling 73°'],lock&&['Security','Guest code on'],['Guests','Arriving'],lights&&['Lights','Welcome']),'The home gets ready before the guest arrives');
+ else if(any('onthego','Flight tracking')||any('calUse','Flights onto a travel page'))add('3:00 PM','Flight day',st(['Travel','Leave 4:10']),'Flight on time. Time to leave is on screen');
+ if(bell)add('6:45 PM','Someone at the door',st(['Security','Doorbell']),music?'Speakers announce the doorbell':'Your phone shows who is there',true);
+ if(music)add('7:30 PM','Evening',st(['Music & TV','Playing'],lights&&['Lights','Evening 30%']),'One tap sets music and low light');
+ if(any('around','Severe weather banner','Hurricane and flood alerts'))add('9:00 PM','Weather warning',{},'The warning banner appears until it passes',false);
+ add('10:45 PM','Goodnight',st(lights&&['Lights','All off'],room&&[room,'Off'],lock&&['Security','Locked'],climate&&['Climate','Sleep 70°']),'Goodnight: one tap, everything set');
+ const mins=x=>{const [h,m,ap]=x.time.split(/[: ]/);return (h%12+(ap==='PM'?12:0))*60+ +m};
+ return S.sort((a,b)=>mins(a)-mins(b));
+}
+function drawSim(){
+ const real=A;A=sim.src;
+ try{
+  preview();
+  const s=sim.list[sim.i],t=THEMES.find(x=>x.n===A.theme1)||THEMES[0],scr=document.getElementById('screen');
+  const clock=scr.querySelector('.s-top span');clock.textContent=s.time;
+  const banner=scr.querySelector('.s-alert');if(banner){banner.hidden=s.title!=='Weather warning';banner.textContent='Sample alert: high wind tonight'}
+  const grid=scr.querySelector('.s-tiles');
+  Object.entries(s.tiles).forEach(([name,value])=>{
+   let tile=[...grid.children].find(c=>c.querySelector('span')&&c.querySelector('span').textContent===name);
+   if(!tile){tile=grid.querySelector('.empty')||grid.lastElementChild;tile.className='s-tile';tile.style.cssText=`background:${t.tiles[1]};border:1px solid ${t.bd};border-radius:${t.r}px`;tile.replaceChildren(el('i',{}),el('span',{textContent:name}))}
+   tile.classList.add('act');tile.style.setProperty('--hl',s.alert?'#e0533d':t.ac);tile.append(el('small',{textContent:value}))});
+  grid.querySelectorAll('.new').forEach(x=>x.classList.remove('new'));
+  scr.append(el('div',{className:'s-toast'},el('b',{textContent:s.title}),el('span',{textContent:s.note})));
+  document.getElementById('log').replaceChildren(...sim.list.slice(Math.max(0,sim.i-3),sim.i+1).map(x=>el('div',{className:'sys',textContent:x.time+'  '+x.title})));
+ }finally{A=real}
+ document.getElementById('simlabel').textContent=(sim.mine?'Simulating your setup':'Simulating a sample home')+' · '+(sim.i+1)+' of '+sim.list.length+'. Nothing real is controlled.';
+}
+function stopSim(){
+ if(!sim)return;clearInterval(sim.timer);sim=null;
+ document.getElementById('simbtn').textContent='▶ Simulate a day';document.getElementById('simlabel').textContent='';preview();
+}
+function startSim(){
+ const {mine,src}=simState(),real=A;let list;A=src;try{list=scenes()}finally{A=real}
+ sim={mine,src,list,i:0};document.getElementById('simbtn').textContent='■ Stop';drawSim();
+ sim.timer=setInterval(()=>{if(sim.i>=sim.list.length-1)return stopSim();sim.i++;drawSim()},2800);
+}
+/* ---------- client demo: built from their answers, approved before production. Nothing real is controlled. ---------- */
+const stampNow=()=>{const parts=STEPS.flatMap(s=>s.q).filter(f=>!/^ig_/.test(f.id)&&visible(f)&&filled(A[f.id])).map(f=>f.id+'='+JSON.stringify(f.type==='rows'?A[f.id].filter(r=>Object.values(r).some(Boolean)):A[f.id])).sort();
+ let h=5381;for(const c of parts.join('|')+'|'+(A.theme1||''))h=((h*33)^c.charCodeAt(0))>>>0;return h.toString(36)};
+const demoStatus=()=>!A.demo?'none':A.demo.stamp!==stampNow()?'outdated':A.demo.status;
+const demoLine=()=>({none:'Demo not reviewed yet.',outdated:'Answers changed after the demo review. Please review the demo again.',approved:'Demo approved by '+(A.demo&&A.demo.by)+' on '+(A.demo&&A.demo.date)+'.',changes:'Changes requested by '+(A.demo&&A.demo.by)+' on '+(A.demo&&A.demo.date)+'.'})[demoStatus()];
+function demoText(){
+ let s='\nDEMO APPROVAL\n- '+demoLine()+'\n';
+ if(A.demo&&A.demo.notes)Object.entries(A.demo.notes).forEach(([k,v])=>s+='- Change '+k+': '+v+'\n');
+ if(A.demo&&A.demo.custom)s+='- Custom request (extra cost, quote first): '+A.demo.custom+'\n';
+ if(demoStatus()!=='approved')s+='- Do not put into production until the client approves the demo.\n';
+ return s;
+}
+function demoFeatures(){
+ const out=[],add=(n,...keys)=>{const v=keys.flatMap(picks);if(v.length)out.push([n,v.join(', ')])};
+ out.push(['Look of your screens',A.theme1||'City Penthouse (suggested)']);
+ add('Rooms and lighting','rooms','lights');add('Comfort','cooling','comfortx');add('Security and entry','security','gates','sensing');
+ add('Water and safety','water','safety');add('Yard, power and pets','yard','power','pets');add('Music and TV','media','inv_speakers');
+ add('Calendar and reminders','cal','calUse','daily');add('Travel, weather and extras','onthego','around','fun');add('Guests','guest');
+ const a=autos().map(x=>x[1]);if(a.length)out.push(['Automatic actions',a.join(', ')]);
+ return out;
+}
+function openDemo(){
+ stopSim();
+ const t=THEMES.find(x=>x.n===A.theme1)||THEMES[0],any=(k,v)=>has(k,v),list=scenes(),opener=document.activeElement;
+ const lights=picks('lights').length,dim=any('lights','Dim them'),climate=picks('cooling').length,lock=any('security','Smart door lock'),gate=picks('gates').length,water=picks('water').length,music=picks('media').length||picks('inv_speakers').length;
+ const rooms=picks('rooms').length?picks('rooms'):['Living room'];
+ const st={on:{},level:{},temp:72,locked:true,gate:false,leak:false,play:false,extra:{},moment:'',notes:[],banner:''};
+ const box=el('div',{id:'demo',role:'dialog','aria-modal':'true','aria-label':'Your home demo'});
+ const screen=el('div',{className:'dscreen',style:`background:${t.bg};color:${t.ink};font-family:${t.font||'system-ui,sans-serif'}`});
+ const tile=(i,name,value,on,press,extra)=>{const d=el('div',{className:'dtile'+(on?' on':''),style:`background:${t.tiles[i%t.tiles.length]};border:1px solid ${t.bd};border-radius:${t.r}px;--hl:${t.ac}`});
+  const body=press?el('button',{type:'button',className:'dmain',onclick:()=>{press();paint()}},el('span',{textContent:name}),el('b',{textContent:value})):el('div',{className:'dmain'},el('span',{textContent:name}),el('b',{textContent:value}));
+  if(press&&on!=null)body.setAttribute('aria-pressed',!!on);d.append(body,...(extra||[]));return d};
+ const note=x=>st.notes=[x,...st.notes].slice(0,3);
+ const setAll=(v,level)=>rooms.forEach(r=>{st.on[r]=v;if(level)st.level[r]=level});
+ const EFFECT={'Good morning':()=>{setAll(true,40);st.temp=72},'Everyone leaves':()=>{setAll(false);st.temp=78;st.locked=true;st.gate=false;st.play=false},'Water leak':()=>{st.leak=true},'Gate arrival':()=>{st.gate=true},
+  'Guest check-in':()=>{setAll(true,70);st.temp=73},'Evening':()=>{setAll(true,30);st.play=true},'Goodnight':()=>{setAll(false);st.locked=true;st.gate=false;st.play=false;st.temp=70}};
+ function run(s){st.leak=false;st.banner=s.title==='Weather warning'?'Sample alert: high wind tonight':'';st.extra={...s.tiles};st.moment=s.time+' · '+s.title;if(EFFECT[s.title])EFFECT[s.title]();note(s.note.startsWith(s.title)?s.note:s.title+': '+s.note);paint()}
+ function paint(){
+  const kids=[],first=String(A.name||'').trim().split(/\s+/)[0];let i=0;
+  kids.push(el('div',{className:'s-top'},el('b',{textContent:first?first+"'s Home":'My Home'}),el('span',{textContent:st.moment||(picks('around').length?'72° Clear':'Ready'),style:'color:'+t.ac})));
+  if(st.banner||st.leak)kids.push(el('div',{className:'s-alert',textContent:st.leak?(any('water','Automatic water shutoff')?'Water leak found. Main water is off.':'Water leak found. Check now.'):st.banner}));
+  const g=el('div',{className:'dtiles'});
+  rooms.forEach(r=>{const on=!!st.on[r];if(!lights)return g.append(tile(i++,r,'In your system',null));
+   const extra=dim&&on?[el('input',{type:'range',min:5,max:100,value:st.level[r]||60,'aria-label':r+' brightness',oninput:e=>{st.level[r]=+e.target.value;e.target.parentNode.querySelector('b').textContent='On '+e.target.value+'%'}})]:[];
+   g.append(tile(i++,r,on?(dim?'On '+(st.level[r]||60)+'%':'On'):'Off',on,()=>st.on[r]=!on,extra))});
+  if(climate){const step=n=>el('button',{type:'button',textContent:n>0?'+':'−','aria-label':n>0?'Warmer':'Cooler',onclick:()=>{st.temp=Math.max(60,Math.min(85,st.temp+n));delete st.extra.Climate;paint()}});
+   g.append(tile(i++,'Climate',st.extra.Climate||st.temp+'°',null,null,[el('div',{className:'dstep'},step(-1),step(1))]))}
+  if(lock)g.append(tile(i++,'Front door',st.locked?'Locked':'Unlocked',!st.locked,()=>{st.locked=!st.locked;note('Front door '+(st.locked?'locked':'unlocked'))}));
+  if(gate)g.append(tile(i++,'Gate',st.gate?'Open':'Closed',st.gate,()=>{if(!st.gate&&!st.askGate){st.askGate=true;return}st.gate=!st.gate;st.askGate=false;note('Gate '+(st.gate?'opened':'closed'))},st.askGate?[el('small',{textContent:'Tap again to open'})]:[]));
+  if(water)g.append(tile(i++,'Water',st.leak?(any('water','Automatic water shutoff')?'Shut off':'Leak'):'Dry',st.leak,()=>st.leak=false));
+  if(music)g.append(tile(i++,'Music & TV',st.play?'Playing':'Paused',st.play,()=>st.play=!st.play));
+  const done=new Set(['Lights','Climate','Security','Gate','Water','Music & TV',...rooms]);
+  tiles().filter(n=>!done.has(n)).forEach(n=>g.append(tile(i++,n,st.extra[n]||'Sample',!!st.extra[n])));
+  kids.push(g);
+  if(st.notes.length)kids.push(el('div',{className:'dnotes',role:'status'},el('em',{textContent:'On your phone'}),...st.notes.map(x=>el('span',{textContent:x}))));
+  screen.replaceChildren(...kids);
+ }
+ const close=()=>{box.remove();document.body.classList.remove('demoing');removeEventListener('keydown',esc);render();if(opener&&opener.focus)opener.focus()},esc=e=>{if(e.key==='Escape')close()};
+ const x=el('button',{type:'button',className:'btn',textContent:'Close demo',onclick:close});
+ const moments=el('div',{className:'dmoments'},...list.map(s=>el('button',{type:'button',className:'btn',textContent:s.title,onclick:()=>run(s)})));
+ const review=el('div',{className:'card dreview'});
+ function drawReview(){
+  const feats=demoFeatures(),later=plan().items.filter(i=>i.kind!==O_).map(i=>i.what),old=A.demo&&A.demo.stamp===stampNow()?A.demo:null;
+  const choice={},notes={},gen=[];
+  const btn=el('button',{type:'button',className:'btn go',disabled:true}),msg=el('p',{role:'status',textContent:old?demoLine():''});
+  const who=el('input',{type:'text',id:'demo_by',value:(old&&old.by)||A.name||'',maxLength:60,oninput:()=>check()});
+  function check(){const all=feats.every(([n])=>choice[n]),chg=feats.filter(([n])=>choice[n]==='change');
+   btn.textContent=chg.length?'Send my change requests':'Approve my demo';
+   btn.disabled=!all||!who.value.trim()||chg.some(([n])=>!notes[n].value.trim())}
+  const rows=feats.map(([n,detail],k)=>{notes[n]=el('input',{type:'text',hidden:true,placeholder:'What should be different? (no passwords or codes)','aria-label':'Change for '+n,maxLength:300,value:(old&&old.notes&&old.notes[n])||'',oninput:()=>check()});
+   const pick=(v,label)=>{const r=el('input',{type:'radio',name:'dr'+k,value:v,onchange:()=>{choice[n]=v;notes[n].hidden=v!=='change';check()}});if(old&&(old.status==='approved'?v==='ok':v===(old.notes&&old.notes[n]?'change':'ok'))){r.checked=true;choice[n]=v;notes[n].hidden=v!=='change'}return el('label',{},r,label)};
+   return el('fieldset',{},el('legend',{textContent:n}),el('p',{textContent:detail}),el('div',{className:'dpick'},pick('ok','Looks good'),pick('change','Change it')),notes[n])});
+  const custom=el('input',{type:'text',id:'demo_custom',maxLength:500,placeholder:'Optional (no passwords or codes)',value:(A.demo&&A.demo.custom)||''});
+  const asked=[A.wish,A.else].filter(Boolean);
+  btn.onclick=()=>{const chg=feats.filter(([n])=>choice[n]==='change');
+   A.demo={status:chg.length?'changes':'approved',by:who.value.trim(),date:today(),stamp:stampNow(),custom:custom.value.trim(),notes:Object.fromEntries(chg.map(([n])=>[n,notes[n].value.trim()]))};
+   log('sys',chg.length?'Demo changes requested':'Demo approved');save();built=true;
+   msg.textContent=demoLine()+' Close the demo and send your blueprint so your installer gets this.'};
+  review.replaceChildren(el('h3',{textContent:INTEGRATOR?'Client review':'Are you happy with it?'}),
+   el('p',{className:'sub',textContent:'This demo uses sample data. Your real equipment is checked before anything is installed.'}),
+   ...(later.length?[el('div',{className:'note'},el('b',{textContent:'To be confirmed for your equipment: '}),later.join('; '))]:[]),
+   el('div',{className:'note'},el('b',{textContent:'Custom work: '}),'Anything beyond what the demo shows is a custom job with an extra cost, quoted before any work starts.'),
+   ...(asked.length?[el('div',{className:'note'},el('b',{textContent:'From your notes, to be confirmed as included or custom: '}),asked.join('; '))]:[]),
+   ...(INTEGRATOR?[el('div',{className:'note',textContent:demoLine()+' Only the client approves, from their own page.'})]:[...rows,el('label',{htmlFor:'demo_custom',textContent:'Want something that is not here?'}),custom,el('label',{htmlFor:'demo_by',textContent:'Your name'}),who,el('div',{className:'btnrow'},btn),msg]));
+  if(!INTEGRATOR)check();
+ }
+ box.append(el('div',{className:'dhead'},el('div',{},el('b',{textContent:'Your home demo'}),el('span',{textContent:'Tap anything. Nothing real is controlled.'})),x),
+  el('div',{className:'dbody'},el('div',{},el('div',{className:'dlabel',textContent:'Try a moment from your day'}),moments,el('div',{className:'device'},screen)),review));
+ document.body.append(box);document.body.classList.add('demoing');addEventListener('keydown',esc);paint();drawReview();x.focus();
+}
+function demoCard(){
+ return el('div',{className:'q demoq'},el('label',{className:'t',textContent:INTEGRATOR?'Client demo':'See it before we build it'}),el('div',{className:'h',textContent:demoLine()}),el('div',{className:'btnrow'},el('button',{type:'button',className:'btn go',textContent:INTEGRATOR?'Open this client’s demo':'See my home demo',onclick:openDemo})));
+}
+/* ---------- app wording (answers keep the plain question for the installer) ---------- */
+const MODS={
+ 'The place':['Home base','Tell the system where it lives.','M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6'],
+ 'Project':['Project','Retrofit, new build or an existing system.','M3 21h18M5 21V9l7-5 7 5v12M9 13h6M9 17h6'],
+ 'Look':['Interface','Choose the skin for your screens. The preview changes as you tap.','M12 3a9 9 0 100 18c2 0 1-3 3-3h3c2 0 3-2 3-4C21 7 17 3 12 3zM7.5 11h.01M10 7.5h.01M15 7.5h.01'],
+ 'People':['Users','Add the people the system should work for.','M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 100-6M18 15c3 .5 4 3 4 6'],
+ 'Rooms':['Rooms','Switch on each space. It appears on your screen.','M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z'],
+ 'Internet':['Network','The backbone everything runs on.','M2 9a15 15 0 0120 0M5 12.5a10 10 0 0114 0M8.5 16a5 5 0 017 0M12 20h.01'],
+ 'What you want':['Capabilities','Turn on what your home should be able to do.','M13 2L4 14h7l-1 8 9-12h-7z'],
+ 'Protect':['Protect','Gates, water, safety, yard, power and pets.','M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6zM12 8v5M12 16h.01'],
+ 'Connected life':['Connections','Plug your day into your home.','M9 15l6-6M8 11l-3 3a3.5 3.5 0 005 5l3-3M16 13l3-3a3.5 3.5 0 00-5-5l-3 3'],
+ 'Guests':['Guest mode','Decide what visitors get.','M15 7a4 4 0 11-3 6.8L9 17H7v2H4v-3l5.2-5.2A4 4 0 0115 7zM16 10h.01'],
+ 'What you own':['Devices','Find the apps and gear already in the home.','M5 5h14v14H5zM9 9h6v6H9zM9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3'],
+ 'Control':['Controls','Pick how you will run the system.','M4 6h10M18 6h2M16 4v4M4 12h2M10 12h10M8 10v4M4 18h12M20 18h0M18 16v4'],
+ 'Screen details':['Display','Set how the wall screen behaves.','M3 4h18v13H3zM8 21h8M12 17v4'],
+ 'Style rules':['System rules','Set the rules your home follows.','M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6zM9 12l2 2 4-4'],
+ 'Budget & wishes':['Goals','Set the budget and your wish list.','M12 21a9 9 0 100-18 9 9 0 000 18zM12 16a4 4 0 100-8 4 4 0 000 8zM12 12h.01'],
+ 'Integrator':['Integrator','Server details and the client blueprint.','M4 4h16v6H4zM4 14h16v6H4zM8 7h.01M8 17h.01'],
+ 'Send':['Launch','Compile your blueprint and send it.','M5 15c-2 1-2 5-2 5s4 0 5-2M9 15l-3-3c2-6 7-9 15-9 0 8-3 13-9 15zM15 9h.01']
+};
+const UI={name:'Your name',phone:'Where to reach you',where:'Location',use:'Property mode',type:'Building type',beds:'Bedrooms',limits:'Install restrictions',otherHomes:'Shared smart accounts',target:'Go-live date',
+mode:'Day and night mode',motion:'Animation level',colors:'Color preferences',readability:'Accessibility',people:'User names',household:'Household profile',phones:'Phones to pair',voice:'Voice assistant',
+rooms:'Rooms to add',roomNotes:'Lights per room',isp:'Internet provider',router:'Router',coverage:'Wi-Fi signal',spot:'Home for the hub',
+priority:'Top priorities',lights:'Lighting functions',cooling:'Climate equipment',thermo:'Thermostat or AC brand',security:'Security modules',media:'Music and TV sources',
+cal:'Calendar sync',calUse:'Calendar actions',calPrivacy:'Screen privacy',daily:'Reminder modules',onthego:'Travel modules',travel:'Airports and regular places',around:'Weather and alert modules',fun:'Personal widgets',projtype:'Project type',stage:'Construction stage',syslist:'Existing control system',sysmodel:'Controller model',sysplan:'Plan for that system',sysruns:'What it runs',sysstate:'Current condition',dealer:'Installing company',sysaccess:'Programmer access',wiringin:'In-wall wiring',trades:'Others on the job',drawings:'Documents available',gates:'Gates and entry',water:'Water and flood',safety:'Fire and air safety',sensing:'Security sensors',comfortx:'Comfort extras',yard:'Yard, pool and outdoors',power:'Power and energy',pets:'Pets',
+guest:'Guest features',manager:'Stay manager and booking calendar',devices:'Registered devices',hub:'Existing hub',buyStyle:'New hardware policy',brands:'Preferred brands',photos:'Site photos to send',
+accAccess:'Account access',accMissing:'Locked-out accounts',accNew:'New service accounts',ctl:'Control surfaces',ctlMain:'Primary control',ctlWho:'Who gets access',ctlGuest:'Visitor permissions',ctlNoPhone:'Phone-free operation',tablet:'Wall screen hardware',tabletModel:'Tablet model',mount:'Mounting',tabletSpot:'Screen location and power',remote:'Remote access',
+orient:'Orientation',fitScroll:'Page fit',longNames:'Long names',idleAfter:'Auto return to Home',idleExcept:'Hold the page while',idleScreen:'Idle screen',charge:'Battery care',timePage:'Scheduled pages',layouts:'Screens to support',phoneView:'Phone layout',homeMax:'Home page density',homeNot:'Keep off the Home page',
+tone:'Color tone',meaning:'Color meaning',neverColors:'Blocked colors',alertColor:'Doorbell and motion signal',alertHold:'Signal duration',tapFx:'Touch feedback',season:'Seasonal effects',nameStyle:'Light naming',multiBulb:'Multi-bulb fixtures',groups:'Light groups',allOffSkip:'"All off" exceptions',musicCtl:'Player controls',announce:'Announcement speaker',quiet:'Quiet hours',wxTop:'Weather readouts',wxPlaces:'Weather locations',phoneAlerts:'Phone notifications',keepApps:'Original apps',askFirst:'Install approvals',computer:'Computer on site',onsite:'Hands on site',session:'Setup session',acctEmail:'Account email',changeWay:'Change requests',
+budget:'Hardware budget',wish:'Automations you want',else:'Notes to your installer'};
+INV.forEach(([k,label])=>UI[invKey(k)]=label);
+IG.forEach(f=>UI[f.id]=f.label);
+const openCats=new Set(['apps']);
+
+let cur=0,justPicked='',msg='',built=false,logs=[['sys','System ready. Switch something on.']];
+const app=document.getElementById('app');
+function el(tag,props,...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(props||{})){if(k==='style')e.style.cssText=v;else if(k.startsWith('on'))e[k]=v;else if(k in e)e[k]=v;else e.setAttribute(k,v)}e.append(...kids.filter(x=>x!=null));return e}
+const visible=f=>!f.show||f.show();
+const filled=v=>Array.isArray(v)?v.some(x=>typeof x==='string'?x:Object.values(x).some(Boolean)):!!v;
+const stepsNow=()=>STEPS.filter(visible);
+const OFF=/^(None|Neither|No limits|No voice|Not interested|Nothing|Discover|Not needed|No pets)/;
+const picks=k=>(Array.isArray(A[k])?A[k]:[]).filter(v=>!OFF.test(v)&&v!=='Not sure');
+function save(){stopSim();try{localStorage.setItem(KEY,JSON.stringify(A))}catch(e){}built=false;progress();preview()}
+function log(kind,text){logs=logs.concat([[kind,text]]).slice(-4)}
+function progress(){let n=0,d=0;stepsNow().forEach(s=>s.q.filter(visible).forEach(f=>{n++;if(filled(A[f.id]))d++}));const p=n?Math.round(100*d/n):0;
+ const r=document.getElementById('ring');r.style.setProperty('--p',p);r.firstChild.textContent=p+'%';
+ const first=String(A.name||'').trim().split(/\s+/)[0];
+ document.getElementById('sys').textContent=first?first+"'s Home System":'Home System Builder';
+ rail()}
+
+/* ---------- module rail ---------- */
+function icon(d){const ns='http://www.w3.org/2000/svg',s=document.createElementNS(ns,'svg'),p=document.createElementNS(ns,'path');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');p.setAttribute('d',d);s.append(p);return s}
+function rail(){
+ const box=document.getElementById('rail'),x=box.scrollLeft;
+ box.replaceChildren(...stepsNow().map((s,i)=>{const n=s.q.filter(visible).filter(f=>filled(A[f.id])).length+(s.themes&&A.theme1?1:0);
+  const b=el('button',{type:'button',className:'mod'+(i===cur?' on':''),onclick:()=>go(i)},icon(MODS[s.t][2]),el('span',{textContent:MODS[s.t][0]}),n?el('em',{className:'n',textContent:n}):null);
+  if(i===cur)b.setAttribute('aria-current','step');return b}));
+ box.scrollLeft=x;
+}
+
+/* ---------- fields ---------- */
+function rerender(){const y=scrollY;render();scrollTo(0,y)}
+function field(f){
+ const w=el('div',{className:'q'}),label=UI[f.id]||f.label;w.append(el('label',{className:'t',htmlFor:'f_'+f.id,textContent:label+(f.req?' *':'')}));
+ if(f.h)w.append(el('div',{className:'h',textContent:f.h}));
+ else if(label!==f.label&&f.label.endsWith('?'))w.append(el('div',{className:'h',textContent:f.label}));
+ if(QTIPS[f.id])w.append(el('div',{className:'h',textContent:'Tip: '+QTIPS[f.id]}));
+ if(['text','email','date','number','long'].includes(f.type)){
+  const i=el(f.type==='long'?'textarea':'input',{id:'f_'+f.id,value:A[f.id]||'',oninput:e=>{A[f.id]=e.target.value;save()}});
+  if(f.type!=='long')i.type=f.type;w.append(i);
+ }else if(f.type==='one'||f.type==='many'){
+  const multi=f.type==='many',rich=f.o.some(o=>DESC[o]),box=el('div',{className:'opts'+(rich?' rich':'')});
+  box.setAttribute('role','group');box.setAttribute('aria-label',label);
+  const n=f.o.filter(o=>has(f.id,o)).length;
+  const count=el('span',{className:'count'+(n?' has':''),textContent:!multi?(n?'✓ Set':'Select one'):f.max?n+' of '+f.max+' slots used':n?n+' on':'Switch on any'});
+  const lab=w.firstChild,head=el('div',{className:'qhead'});w.insertBefore(head,lab);head.append(lab,count);
+  f.o.forEach(o=>{
+   const key=f.id+'|'+o,on=has(f.id,o);
+   const i=el('input',{type:multi?'checkbox':'radio',name:f.id,checked:on});
+   i.dataset.key=key;
+   i.onchange=()=>{
+    if(!multi){A[f.id]=o;log('sys',label+' set to '+o)}
+    else{let a=A[f.id]||[];
+     if(i.checked){const keep=x=>f.inv&&((x===DISC&&o!==NONE)||(o===DISC&&x!==NONE));a=OFF.test(o)?a.filter(keep).concat(o):a.filter(x=>!OFF.test(x)||keep(x)).concat(o);if(f.max&&a.length>f.max){a.slice(0,-f.max).forEach(x=>log('del',x));a=a.slice(-f.max)}}else a=a.filter(x=>x!==o);
+     A[f.id]=a;log(i.checked?'add':'del',o)}
+    justPicked=key;save();rerender();
+    const again=[...document.querySelectorAll('.opt input')].find(x=>x.dataset.key===key);if(again)again.focus({preventScroll:true});
+    justPicked=''};
+   const t=tag(o),txt=el('span',{className:'txt'},el('span',{className:'nm',textContent:o}),DESC[o]?el('span',{className:'ds',textContent:DESC[o]}):null,t);
+   box.append(el('label',{className:'opt'+(on?' sel':'')+(justPicked===key?' pop':'')},i,txt));
+  });w.append(box);
+  const picked=f.o.filter(o=>has(f.id,o)&&TIPS[o]);
+  if(picked.length)w.append(el('div',{className:'tipnote'},...picked.flatMap(o=>[el('b',{textContent:o+': '}),TIPS[o][1]+'. ',el('br')])));
+ }else if(f.type==='rows'){
+  const list=A[f.id]&&A[f.id].length?A[f.id]:(A[f.id]=[{}]),box=el('div',{className:'rows'});
+  list.forEach((r,n)=>{
+   const row=el('div',{className:'row'});
+   f.cols.forEach(([c])=>{const i=el('input',{type:'text',placeholder:c,value:r[c]||'',oninput:()=>{r[c]=i.value;save()}});i.setAttribute('aria-label',c);row.append(i)});
+   row.append(el('button',{type:'button',className:'btn',textContent:'Remove',onclick:()=>{list.splice(n,1);save();rerender()}}));box.append(row)});
+  w.append(box,el('div',{className:'btnrow'},el('button',{type:'button',className:'btn',textContent:'+ Register device',onclick:()=>{list.push({});save();rerender()}})));
+ }
+ return w;
+}
+
+/* ---------- device scanner ---------- */
+function scanner(fields){
+ const left=INV.filter(([k])=>!(A[invKey(k)]||[]).length).length;
+ const bar=el('div',{className:'scanbar'},el('div',{},el('b',{textContent:devicesFound()+' identified · '+toDiscover().length+' to discover'}),el('span',{textContent:'Not sure what you have? That is completely fine.'})),
+  el('button',{type:'button',className:'btn go',disabled:!left,textContent:left?'Discover the rest for me':'All categories answered',onclick:()=>{INV.forEach(([k])=>{if(!(A[invKey(k)]||[]).length)A[invKey(k)]=[DISC]});log('sys',left+' categories set to discovery');save();rerender()}}));
+ const cats=el('div',{className:'cats'},...fields.map(f=>{
+  const k=f.id.slice(4),v=A[f.id]||[],found=v.filter(x=>x!==DISC&&x!==NONE);
+  const state=found.length?['found',found.length+' selected'+(v.includes(DISC)?' + discover':'')]:v.includes(DISC)?['disc','Discover']:v.includes(NONE)?['none','None']:['','Open'];
+  const d=el('details',{className:'cat',open:openCats.has(k)},el('summary',{},el('span',{textContent:f.label}),el('em',{className:'state '+state[0],textContent:state[1]})),field(f));
+  d.ontoggle=()=>{d.open?openCats.add(k):openCats.delete(k)};return d}));
+ return [bar,cats];
+}
+
+/* integrator: make a separate link for each client */
+function linkMaker(){
+ const base=location.href.split('?')[0],out=el('div',{className:'h mono linkout'}),name=el('input',{type:'text',id:'newclient',placeholder:'Client code, e.g. demo2 (no real names)'});
+ name.setAttribute('aria-label','New client code');
+ name.oninput=()=>{const c=clientCode(name.value);out.textContent=c?base+'?c='+c:''};
+ return el('div',{className:'q'},el('label',{className:'t',textContent:'New client link'}),name,out,el('div',{className:'btnrow'},el('button',{type:'button',className:'btn',textContent:'Copy link',onclick:async()=>{if(!out.textContent)return;try{await navigator.clipboard.writeText(out.textContent);log('sys','Client link copied')}catch(e){log('sys','Copy blocked: select the link')}preview()}})));
+}
+
+/* ---------- computer and estimate cards ---------- */
+function computerCard(){
+ const c=computer(),row=(k,pre)=>el('li',{},(pre||''),el('a',{href:link(k),target:'_blank',rel:'noopener noreferrer',textContent:GEAR[k][0]}),' · $'+GEAR[k][1]);
+ return el('div',{className:'q gear'},el('label',{className:'t',textContent:'Recommended computer'}),el('div',{className:'big',textContent:c.name+' · about '+money(c.total)}),el('div',{className:'h',textContent:c.why+' '+c.note}),
+  el('ul',{},...c.items.map(k=>row(k)),c.alt?row(c.alt,'Alternative: '):null,row('zwave','Optional: ')),
+  el('div',{className:'h',textContent:'Amazon prices on '+PRICED+', before tax. Check the listing. Your installer confirms before you buy.'}));
+}
+function themeGallery(){
+ const w=el('div',{className:'q'},el('label',{className:'t',textContent:'Interface skin'}),el('div',{className:'h',textContent:'Five starting looks. Tap one to load it; colors can be adjusted later.'}));
+ const g=el('div',{className:'themes'});
+ THEMES.forEach(t=>{const on=A.theme1===t.n;
+  const sw=el('div',{className:'swatch',style:'background:'+t.bg});
+  t.tiles.forEach((c,i)=>sw.append(el('i',{style:`background:${i===1?t.ac:c};border-color:${t.bd};border-radius:${Math.min(t.r,12)}px`})));
+  const b=el('button',{type:'button',className:'th'+(on?' p1':''),onclick:()=>{A.theme1=on?'':t.n;log(on?'del':'add','Skin: '+t.n);save();rerender()}},sw,el('b',{},t.n,el('i',{textContent:on?'✓ Loaded':''})),el('small',{textContent:t.d}));
+  b.setAttribute('aria-pressed',on);g.append(b)});
+ w.append(g);return w;
+}
+
+/* ---------- live preview of the wall screen ---------- */
+let seen=new Set();
+function tiles(){
+ const out=[],any=(k,...v)=>v.some(x=>has(k,x));
+ picks('rooms').forEach(r=>out.push(r));
+ if(picks('lights').length)out.push('Lights');
+ if(picks('cooling').length)out.push('Climate');
+ if(picks('security').length)out.push('Security');
+ [['gates','Gate'],['water','Water'],['safety','Safety'],['sensing','Sensors'],['yard','Yard & Pool'],['power','Energy'],['pets','Pets']].forEach(([k,n])=>{if(picks(k).length)out.push(n)});
+ if(picks('media').length||picks('inv_speakers').length||picks('inv_tvs').length)out.push('Music & TV');
+ if(picks('onthego').length||any('calUse','Flights onto a travel page'))out.push('Travel');
+ if(any('onthego','Package deliveries'))out.push('Packages');
+ if(any('daily','Shared grocery and to-do list'))out.push('Lists');
+ if(any('fun','Family photos on the screen'))out.push('Photos');
+ if(any('fun','Sports scores'))out.push('Scores');
+ if(any('fun','Rocket launches'))out.push('Launches');
+ if(any('fun','Electric car charging'))out.push('Car');
+ if(picks('guest').length&&SHORT())out.push('Guests');
+ return out;
+}
+function preview(){
+ const t=THEMES.find(x=>x.n===A.theme1)||THEMES[0],scr=document.getElementById('screen'),any=(k,v)=>has(k,v);
+ scr.className='screen'+(any('readability','Larger text')?' big':'');
+ scr.style.cssText=`background:${t.bg};color:${t.ink};font-family:${t.font||'system-ui,sans-serif'}`;
+ const box=`background:${t.tiles[3]};border:1px solid ${t.bd};border-radius:${t.r}px`;
+ const first=String(A.name||'').trim().split(/\s+/)[0],kids=[];
+ const wx=picks('around').length||picks('wxTop').length;
+ kids.push(el('div',{className:'s-top'},el('b',{textContent:first?first+"'s Home":'My Home'}),el('span',{textContent:wx?'72° Clear':'6:30 PM',style:'color:'+t.ac})));
+ if(any('around','Severe weather banner')||any('around','Hurricane and flood alerts'))kids.push(el('div',{className:'s-alert',textContent:'Sample alert: high wind tonight'}));
+ const ag=[];
+ if(picks('cal').length)ag.push(SHORT()||any('cal','Airbnb / VRBO booking calendar')?'3:00  Guest check-in':any('calPrivacy','Only "Busy" and the time')?'3:00  Busy':'3:00  Dinner with friends');
+ if(any('calUse','Flights onto a travel page')||any('onthego','Flight tracking'))ag.push('Flight on time, leave 4:10');
+ if(any('daily','Trash and recycling days'))ag.push('Trash goes out tonight');
+ if(any('daily','Street cleaning parking'))ag.push('Move the car by 8:00');
+ if(ag.length)kids.push(el('div',{className:'s-agenda',style:'border-left:3px solid '+t.ac},...ag.slice(0,4).map(a=>el('span',{textContent:a}))));
+ const all=tiles(),pin=sim?Object.keys(sim.list[sim.i].tiles):[],names=[...all.filter(n=>pin.includes(n)),...all.filter(n=>!pin.includes(n))],show=names.slice(0,names.length>12?11:12),grid=el('div',{className:'s-tiles'});
+ show.forEach((n,i)=>grid.append(el('div',{className:'s-tile'+(seen.has(n)?'':' new'),style:`background:${t.tiles[i%t.tiles.length]};border:1px solid ${t.bd};border-radius:${t.r}px`},el('i',{}),el('span',{textContent:n}))));
+ if(names.length>12)grid.append(el('div',{className:'s-tile',style:box},el('i',{}),el('span',{textContent:'+'+(names.length-11)+' more'})));
+ for(let i=show.length;i<6;i++)grid.append(el('div',{className:'s-tile empty',textContent:'+',style:`border:1px solid ${t.ink};border-radius:${t.r}px`}));
+ seen=new Set(names);kids.push(grid);
+ const chips=[...picks('security'),...picks('onthego').filter(v=>v!=='Package deliveries'),...picks('daily').filter(v=>/maintenance|Laundry|Pet|Service/.test(v))].slice(0,5);
+ if(chips.length)kids.push(el('div',{className:'s-chips'},...chips.map(c=>el('span',{textContent:c}))));
+ if(picks('media').length){const eq=el('span',{className:'eq'});[0,.5,.25,.8].forEach(d=>eq.append(el('i',{style:`background:${t.ac};animation-delay:-${d}s`})));
+  kids.push(el('div',{className:'s-play',style:box},el('span',{textContent:'▶ '+(picks('rooms')[0]||'Music')}),eq))}
+ scr.replaceChildren(...kids);
+ const sum=keys=>keys.reduce((n,k)=>n+picks(k).length,0);
+ const stats=[[picks('rooms').length,'rooms'],[devicesFound(),'devices'],[sum(['gates','water','safety','sensing','comfortx','yard','power','pets','lights','security','cal','calUse','daily','onthego','around','fun','guest']),'modules on'],[sum(['lights','calUse','daily','phoneAlerts','guest','water','gates']),'automations']];
+ document.getElementById('stats').replaceChildren(...stats.map(([n,l])=>el('div',{className:'stat'},el('b',{textContent:n}),el('span',{textContent:l}))));
+ document.getElementById('log').replaceChildren(...logs.map(([k,x])=>el('div',{className:k,textContent:x})));
+ document.getElementById('peek').textContent=document.body.classList.contains('peek')?'Close preview':'▣ Live preview · '+names.length+' tiles';
+}
+
+/* ---------- blueprint ---------- */
+function shown(f){const v=A[f.id];if(!visible(f)||!filled(v))return null;
+ if(f.type==='rows')return v.filter(r=>Object.values(r).some(Boolean)).map(r=>'\n  - '+f.cols.map(([c])=>r[c]).filter(Boolean).join(' | ')).join('');
+ return Array.isArray(v)?v.join(', '):v}
+function summary(){
+ let s='HOME BLUEPRINT — '+(A.name||'(no name)')+'\nClient: '+clientId()+' · '+today()+'\n';
+ stepsNow().forEach(st=>{const lines=[];if(st.themes&&A.theme1)lines.push('- Favorite look: '+A.theme1);
+  st.q.forEach(f=>{const v=shown(f);if(v!=null)lines.push('- '+f.label+': '+v)});if(lines.length)s+='\n'+st.t.toUpperCase()+'\n'+lines.join('\n')+'\n'});
+ const d=toDiscover();if(d.length)s+='\nDISCOVERY LIST (identify on site)\n'+d.map(x=>'- '+x).join('\n')+'\n';
+ return s+demoText()+planText()+computerText()+specText();
+}
+function say(t){msg=t;const m=document.getElementById('msg');if(m)m.textContent=t}
+const fileName=()=>clientId()+'-'+today()+'-blueprint.txt';
+const shareFile=()=>new File([summary()],fileName(),{type:'text/plain'});
+const canSend=()=>{try{return !!(navigator.canShare&&navigator.canShare({files:[shareFile()]}))}catch(e){return false}};
+async function send(){try{await navigator.share({files:[shareFile()],title:'Home blueprint: '+clientId()});say('Shared. Make sure your installer receives that file.')}catch(e){say('Not sent. Use Save as a file or Copy instead.')}}
+async function copy(){
+ try{await navigator.clipboard.writeText(summary());say('Copied. Paste it into a text or email to your installer.')}
+ catch(e){const p=document.querySelector('pre'),r=document.createRange();r.selectNodeContents(p);getSelection().removeAllRanges();getSelection().addRange(r);say('Your blueprint is highlighted below. Copy it, then paste it into a text or email.')}
+}
+async function download(){
+ try{
+  {const a=el('a',{href:URL.createObjectURL(new Blob([summary()],{type:'text/plain'})),download:fileName()});document.body.append(a);a.click();a.remove()}
+  say('Saved. Attach that file to a text or email.');
+ }catch(e){say('The file was not saved. Use Copy instead.')}
+}
+function launch(sec){
+ const miss=[!A.name&&'your name (Home base)',!A.use&&'property mode (Home base)'].filter(Boolean);
+ if(miss.length)return sec.append(el('div',{className:'note warn',textContent:'Before compiling, add '+miss.join(' and ')+'.'}),el('div',{className:'btnrow'},el('button',{type:'button',className:'btn go',textContent:'Go to Home base',onclick:()=>go(0)})));
+ const count=(...k)=>k.reduce((n,x)=>n+picks(x).length,0);
+ const lines=[['Project',(A.projtype||'To be confirmed').split(':')[0]+(picks('syslist').length?' · '+picks('syslist').join(', '):'')],['Interface skin',A.theme1||'Installer will suggest'],['Rooms',count('rooms')+' added'],['Devices',devicesFound()+' identified, '+toDiscover().length+' to discover'],['Capabilities',count('lights','security','gates','water','safety','sensing','comfortx','yard','power','pets')+' switched on'],['Connections',count('cal','daily','onthego','around','fun')+' linked'],['Screen and rules','Saved']];
+ const list=el('div',{className:'build'},...lines.map(([a,b])=>el('div',{className:'step'+(built?' done':'')},el('i',{}),el('span',{textContent:a}),el('em',{textContent:b}))));
+ const done=el('div',{hidden:!built},demoCard(),el('div',{className:'note',textContent:'Blueprint ready. Try your demo, then send the blueprint to your installer, who sets up the real system and confirms anything you skipped. Nothing is connected or installed by this page.'}),
+  el('div',{className:'btnrow'},canSend()?el('button',{type:'button',className:'btn go',textContent:'Send to my installer',onclick:send}):null,el('button',{type:'button',className:'btn'+(canSend()?'':' go'),textContent:'Copy my blueprint',onclick:copy}),el('button',{type:'button',className:'btn',textContent:'Save as a file',onclick:download})),
+  el('p',{id:'msg',role:'status',textContent:msg}),el('pre',{textContent:summary()}));
+ const run=el('button',{type:'button',className:'btn go',textContent:'Compile my system',hidden:built,onclick:()=>{
+  run.disabled=true;const quick=matchMedia('(prefers-reduced-motion: reduce)').matches?0:520;
+  [...list.children].forEach((s,i)=>{setTimeout(()=>s.classList.add('run'),i*quick);setTimeout(()=>{s.classList.remove('run');s.classList.add('done')},(i+1)*quick)});
+  setTimeout(()=>{built=true;done.hidden=false;run.hidden=true;log('sys','Blueprint compiled');preview()},lines.length*quick+50)}});
+ sec.append(list,el('div',{className:'btnrow'},run),done,computerCard(),el('div',{className:'q'},el('label',{className:'t',textContent:'What happens next'}),el('ol',{className:'next'},...['You try your demo and approve it, or ask for changes. Nothing goes live before you approve.','Anything beyond what the demo shows is a custom job with an extra cost, quoted before any work starts.','Your installer reviews the blueprint. You do not need to know what to install.','Anything marked for discovery gets identified with you, using photos or a visit.','Setup is guided by your installer with help from AI programming. You approve each new install and type your own passwords.'].map(x=>el('li',{textContent:x})))));
+}
+
+/* ---------- navigation ---------- */
+function go(n){stopSim();cur=Math.max(0,Math.min(stepsNow().length-1,n));msg='';render();scrollTo(0,0);const on=document.querySelector('.mod.on'),r=document.getElementById('rail');if(r.scrollWidth>r.clientWidth)r.scrollLeft=on.offsetLeft-r.offsetLeft-40}
+function render(){
+ const S=stepsNow(),s=S[cur],m=MODS[s.t];
+ const sec=el('section',{className:'card'},el('div',{className:'eyebrow',textContent:'Module '+(cur+1)+' of '+S.length}),el('h2',{textContent:m[0]}),el('p',{className:'sub',textContent:m[1]}));
+ if(cur===0)sec.append(el('div',{className:'note warn'},el('b',{textContent:'Never type passwords, Wi-Fi keys, alarm codes or card numbers here. '}),'You enter those yourself during setup.'));
+ if(s.note)sec.append(el('div',{className:'note',textContent:s.note}));
+ if(s.themes)sec.append(themeGallery());
+ if(s.loader){const file=el('input',{type:'file',accept:'.txt,text/plain',onchange:async e=>{const ok=loadBlueprint(await e.target.files[0].text());log('sys',ok?'Client blueprint loaded':'That file is not a blueprint');if(ok){save();cur=stepsNow().findIndex(s=>s.loader)}render()}});sec.append(el('div',{className:'q'},el('label',{className:'t',textContent:'Load a client blueprint file'}),file),linkMaker(),demoCard(),computerCard())}
+ const inv=s.q.filter(f=>f.inv);if(inv.length)sec.append(...scanner(inv));
+ s.q.filter(f=>visible(f)&&!f.inv).forEach(f=>sec.append(field(f)));
+ if(s.review)launch(sec);
+ const foot=el('div',{className:'foot'},el('button',{type:'button',className:'btn',textContent:'← Back',disabled:cur===0,onclick:()=>go(cur-1)}));
+ if(cur<S.length-1)foot.append(el('button',{type:'button',className:'btn go',textContent:'Next: '+MODS[S[cur+1].t][0]+' →',onclick:()=>go(cur+1)}));
+ else foot.append(el('button',{type:'button',className:'btn',textContent:'Reset system',onclick:e=>{if(e.target.dataset.sure){A={};logs=[['sys','System reset']];save();go(0)}else{e.target.dataset.sure=1;e.target.textContent='Tap again to erase everything'}}}));
+ sec.append(foot);app.replaceChildren(sec);progress();preview();
+}
+document.getElementById('who').textContent=(CLIENT.startsWith('demo')?'Trial · ':'Client · ')+CLIENT;
+document.getElementById('simbtn').onclick=()=>sim?stopSim():startSim();
+document.getElementById('peek').onclick=()=>{document.body.classList.toggle('peek');preview()};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('peek')){document.body.classList.remove('peek');preview()}});
+render();
+</script>
+</body>
+</html>
