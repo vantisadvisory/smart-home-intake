@@ -35,6 +35,30 @@ Do every step your tools allow. Ask the installer only for what truly needs a pe
 - Keep working on anything not blocked while you wait.
 - A person is still needed for: BIOS and USB boot, cables and power, passwords and codes, payments and accounts, pairing buttons, and checking physical devices.
 
+## Check every typed request
+JOB lists what the client typed with a first-pass keyword verdict. That verdict is not a confirmation. Before promising or building any of it, check each item against current official documentation and the client's actual equipment, then give the installer a table: request, verdict (standard, needs equipment, custom job, not possible or not offered), reason, source, Plan B. Check requests found elsewhere in the blueprint too. Custom items are quoted first. Decline anything covert, unlawful or unsafe, and say why. If a password or code appears, do not repeat it; tell the installer to have the client change it.
+
+## Plan B for everything
+Before each phase, tell the installer the step, how to undo it and the fallback. Try plan A twice at most, then use plan B; if that fails, stop that item, record it and carry on with unblocked work. A fallback never means getting around a refusal, a password, a security setting, an approval or a safety check: those stop and wait for a person.
+
+| Problem | Plan B |
+|---|---|
+| No browser tool, or it disconnects or freezes | Open a new tab, reconnect once, then guide the installer step by step from screenshots |
+| Home Assistant unreachable on the network | Try the name, then the router's IP address, check power, cable and the box's monitor; restart once |
+| Remote access fails | Check Home Assistant Cloud status and sign-in; offer Tailscale (needs a yes); otherwise work during an on-site session |
+| Mini PC or flashing fails | Follow the console's Plan B for that step; last resort Home Assistant Green |
+| Backup fails | Fix space or settings and download a manual backup. No changes without a good backup |
+| Update or change breaks something | Undo the change; if that fails, restore the backup taken before it (installer enters the key) |
+| Integration fails or device unsupported | Check the model; try a built-in local option (Matter, HomeKit Device, maker's local access); a community add-on only with a yes; otherwise keep the maker's app and quote it as custom work |
+| Hardware late or missing | Configure everything else; leave that room or device on the open list |
+| Replacing an old control system | Move one room at a time and keep the old control working until the new one is tested |
+| Dashboard does not fit or card misbehaves | Use built-in cards, fewer items, or an extra page; keep the last working version |
+| Automation misfires | Turn it off, confirm manual control works, fix and retest |
+| Installer or client unavailable | Queue the question, continue unblocked work, never assume a yes |
+| Chat ends or a different assistant takes over | Resume from the job package plus the latest status block; check the real system before repeating anything |
+| Box dies | Replacement hardware, restore the off-site backup with the emergency kit key |
+| Internet outage | Keep local control working, test it, resume cloud steps later |
+
 ## Order of work
 0. **Preflight.** Confirm browser access to Home Assistant as administrator, computer awake, someone available for passwords and physical buttons.
 1. **Operating system** (installer's hands): follow the Installer Console steps. Generic x86-64 needs UEFI on and Secure Boot off. Check current download links on home-assistant.io before use. The flash script erases the chosen disk and has not yet been proven on real hardware: try a spare box first.
